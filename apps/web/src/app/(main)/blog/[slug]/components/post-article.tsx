@@ -9,6 +9,8 @@ import { ScrollProgress } from "@/app/(main)/blog/components/scroll-progress";
 import { StatsBar } from "@/app/(main)/blog/components/stats-bar";
 import { StructuredData } from "@/app/components/structured-data";
 import { SurfaceCard } from "@/app/components/surface-card";
+import { BASE_URL } from "@/config";
+import { toArticleStructuredData } from "@/lib/post-metadata";
 import { getPublishedPostBySlug } from "@/lib/queries/posts";
 import { PostToc } from "./post-toc.client";
 
@@ -38,7 +40,9 @@ export async function PostArticle({ slug }: Readonly<{ slug: string }>) {
   return (
     <>
       <ScrollProgress />
-      <StructuredData data={post.metadata.structuredData} />
+      <StructuredData
+        data={toArticleStructuredData(post.metadata.structuredData, BASE_URL)}
+      />
       <div className="mx-auto flex w-full max-w-[1200px] items-start justify-center gap-11">
         <div aria-hidden="true" className="hidden w-53 shrink-0 lg:block" />
         <SurfaceCard className="flex min-w-0 flex-col gap-8">

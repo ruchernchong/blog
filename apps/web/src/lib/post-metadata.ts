@@ -12,7 +12,6 @@ export function generatePostMetadata(
 ): PostMetadata {
   const description = summary ? truncate(summary) : "";
   const postUrl = `/blog/${slug}`;
-  const ogImageUrl = `/og?title=${encodeURIComponent(title)}`;
   const publishedTime = publishedAt
     ? publishedAt.toISOString()
     : new Date().toISOString();
@@ -28,7 +27,6 @@ export function generatePostMetadata(
       type: "article",
       publishedTime,
       url: postUrl,
-      images: [ogImageUrl],
       locale: "en_SG",
     },
     twitter: {
@@ -36,7 +34,6 @@ export function generatePostMetadata(
       site: "@ruchernchong",
       title,
       description,
-      images: [ogImageUrl],
     },
     structuredData: {
       "@context": "https://schema.org",
@@ -45,13 +42,32 @@ export function generatePostMetadata(
       dateModified: publishedTime,
       datePublished: publishedTime,
       description,
-      image: [ogImageUrl],
       url: postUrl,
       author: {
         "@type": "Person",
         name: "Ru Chern Chong",
         url: "/",
       },
+    },
+  };
+}
+
+/**
+ * The article JSON-LD as rendered. Stored JSON-LD has relative URLs, and older
+ * posts carry an `/og?title=` image whose route no longer exists. Crawlers need
+ * absolute URLs, and a dead image is worse than none.
+ */
+export function toArticleStructuredData(
+  stored: PostMetadata["structuredData"],
+  baseUrl: string,
+) {
+  const { image: _image, ...rest } = stored;
+  return {
+    ...rest,
+    url: new URL(rest.url, baseUrl).toString(),
+    author: {
+      ...rest.author,
+      url: new URL(rest.author.url, baseUrl).toString(),
     },
   };
 }
