@@ -10,6 +10,7 @@ import { StatsBar } from "@/app/(main)/blog/components/stats-bar";
 import { StructuredData } from "@/app/components/structured-data";
 import { SurfaceCard } from "@/app/components/surface-card";
 import { BASE_URL } from "@/config";
+import { toArticleStructuredData } from "@/lib/post-metadata";
 import { getPublishedPostBySlug } from "@/lib/queries/posts";
 import { PostToc } from "./post-toc.client";
 
@@ -36,23 +37,12 @@ export async function PostArticle({ slug }: Readonly<{ slug: string }>) {
     ? format(post.publishedAt, "dd MMM yyyy")
     : "";
 
-  // Stored JSON-LD has relative URLs, and older posts carry an `/og?title=`
-  // image whose route no longer exists. Crawlers need absolute URLs, and a
-  // dead image is worse than none.
-  const { image: _image, ...stored } = post.metadata.structuredData;
-  const structuredData = {
-    ...stored,
-    url: new URL(stored.url, BASE_URL).toString(),
-    author: {
-      ...stored.author,
-      url: new URL(stored.author.url, BASE_URL).toString(),
-    },
-  };
-
   return (
     <>
       <ScrollProgress />
-      <StructuredData data={structuredData} />
+      <StructuredData
+        data={toArticleStructuredData(post.metadata.structuredData, BASE_URL)}
+      />
       <div className="mx-auto flex w-full max-w-[1200px] items-start justify-center gap-11">
         <div aria-hidden="true" className="hidden w-53 shrink-0 lg:block" />
         <SurfaceCard className="flex min-w-0 flex-col gap-8">

@@ -51,3 +51,23 @@ export function generatePostMetadata(
     },
   };
 }
+
+/**
+ * The article JSON-LD as rendered. Stored JSON-LD has relative URLs, and older
+ * posts carry an `/og?title=` image whose route no longer exists. Crawlers need
+ * absolute URLs, and a dead image is worse than none.
+ */
+export function toArticleStructuredData(
+  stored: PostMetadata["structuredData"],
+  baseUrl: string,
+) {
+  const { image: _image, ...rest } = stored;
+  return {
+    ...rest,
+    url: new URL(rest.url, baseUrl).toString(),
+    author: {
+      ...rest.author,
+      url: new URL(rest.author.url, baseUrl).toString(),
+    },
+  };
+}
