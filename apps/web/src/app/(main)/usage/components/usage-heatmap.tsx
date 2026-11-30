@@ -1,7 +1,12 @@
 import { buildHeatmapLayout } from "@workspace/usage/heatmap-layout";
 import type { DayContribution } from "@workspace/usage/types";
 import { eachDayOfInterval, format } from "date-fns";
-import { type HeatmapYear, UsageHeatmapClient } from "./usage-heatmap.client";
+import { Suspense } from "react";
+import {
+  type HeatmapYear,
+  UsageHeatmapClient,
+  UsageHeatmapFallback,
+} from "./usage-heatmap.client";
 import { UsageSection } from "./usage-section";
 
 interface UsageHeatmapProps {
@@ -85,10 +90,19 @@ export function UsageHeatmap({
       {years.length === 0 ? (
         <p className="text-muted text-sm">No activity yet.</p>
       ) : (
-        <UsageHeatmapClient
-          modelDisplayNames={modelDisplayNames}
-          years={years}
-        />
+        <Suspense
+          fallback={
+            <UsageHeatmapFallback
+              modelDisplayNames={modelDisplayNames}
+              years={years}
+            />
+          }
+        >
+          <UsageHeatmapClient
+            modelDisplayNames={modelDisplayNames}
+            years={years}
+          />
+        </Suspense>
       )}
     </UsageSection>
   );

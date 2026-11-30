@@ -33,6 +33,7 @@ Never bypass the minimum package release age or add `minimumReleaseAgeExclude`; 
 - `pnpm test` - Run all tests
 - `pnpm test:watch` - Run tests in watch mode
 - `pnpm --filter @workspace/web test <path>` - Run a specific web test file
+- `EXPOSE_TESTING_API=1 pnpm --filter @workspace/web build && pnpm --filter @workspace/web test:e2e` - Playwright end-to-end tests (`apps/web/e2e`) against a production build on port 3100; they check what `/usage` prerenders. See `apps/web/instant-nav.rig.md`
 - Web tests use Vitest projects: `*.test.ts` run in `node`, `*.test.tsx` run in Chromium via Browser Mode (`vitest-browser-react`). First run needs `pnpm --filter @workspace/web exec playwright install chromium`
 
 ### Release

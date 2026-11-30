@@ -21,24 +21,23 @@ const sharePercent = new Intl.NumberFormat("en-SG", {
   style: "percent",
 });
 
-/**
- * Model/agent switch plus a legend that doubles as the chart's labels: every
- * series is named with its all-time share, so identity never rests on colour.
- */
-export function UsageStackShiftClient({
+interface UsageStackShiftViewProps extends UsageStackShiftClientProps {
+  view: UsageStackView;
+  onViewChange?: (view: UsageStackView) => void;
+}
+
+function UsageStackShiftView({
   views,
-}: Readonly<UsageStackShiftClientProps>) {
-  const [view, setView] = useQueryState(
-    "stack",
-    usageParsers.stack.withOptions({ history: "replace" }),
-  );
+  view,
+  onViewChange,
+}: Readonly<UsageStackShiftViewProps>) {
   const active = views[view];
 
   return (
     <div className="flex flex-col gap-6">
       <UsageToggle<UsageStackView>
         label="Split by"
-        onChange={setView}
+        onChange={(next) => onViewChange?.(next)}
         options={[
           { value: "model", label: "Models" },
           { value: "agent", label: "Agents" },
@@ -66,5 +65,29 @@ export function UsageStackShiftClient({
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * Model/agent switch plus a legend that doubles as the chart's labels: every
+ * series is named with its all-time share, so identity never rests on colour.
+ */
+export function UsageStackShiftClient(
+  props: Readonly<UsageStackShiftClientProps>,
+) {
+  const [view, setView] = useQueryState(
+    "stack",
+    usageParsers.stack.withOptions({ history: "replace" }),
+  );
+
+  return <UsageStackShiftView {...props} onViewChange={setView} view={view} />;
+}
+
+/** Suspense fallback: the default split, prerendered before the URL is readable. */
+export function UsageStackShiftFallback(
+  props: Readonly<UsageStackShiftClientProps>,
+) {
+  return (
+    <UsageStackShiftView {...props} view={usageParsers.stack.defaultValue} />
   );
 }

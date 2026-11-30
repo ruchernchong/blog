@@ -1,9 +1,13 @@
 import { agentLabel } from "@workspace/usage/narrative";
 import type { WeeklyShare } from "@workspace/usage/types";
 import { toWeeklyShareRows } from "@workspace/usage/weekly-insights";
+import { Suspense } from "react";
 import { UsageSection } from "./usage-section";
 import { describeSeries } from "./usage-series";
-import { UsageStackShiftClient } from "./usage-stack-shift.client";
+import {
+  UsageStackShiftClient,
+  UsageStackShiftFallback,
+} from "./usage-stack-shift.client";
 
 interface UsageStackShiftProps {
   weeklyShare: WeeklyShare;
@@ -16,6 +20,16 @@ export function UsageStackShift({
   modelDisplayNames,
 }: Readonly<UsageStackShiftProps>) {
   const { weeks, models, agents } = weeklyShare;
+  const views = {
+    model: {
+      rows: toWeeklyShareRows(weeks, models),
+      series: describeSeries(models, (key) => modelDisplayNames[key] ?? key),
+    },
+    agent: {
+      rows: toWeeklyShareRows(weeks, agents),
+      series: describeSeries(agents, agentLabel),
+    },
+  };
 
   return (
     <UsageSection
@@ -26,21 +40,9 @@ export function UsageStackShift({
       {weeks.length === 0 ? (
         <p className="text-muted text-sm">No activity yet.</p>
       ) : (
-        <UsageStackShiftClient
-          views={{
-            model: {
-              rows: toWeeklyShareRows(weeks, models),
-              series: describeSeries(
-                models,
-                (key) => modelDisplayNames[key] ?? key,
-              ),
-            },
-            agent: {
-              rows: toWeeklyShareRows(weeks, agents),
-              series: describeSeries(agents, agentLabel),
-            },
-          }}
-        />
+        <Suspense fallback={<UsageStackShiftFallback views={views} />}>
+          <UsageStackShiftClient views={views} />
+        </Suspense>
       )}
     </UsageSection>
   );

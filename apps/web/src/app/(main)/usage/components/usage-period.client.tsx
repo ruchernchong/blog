@@ -8,6 +8,7 @@ import {
 import {
   PERIOD_LENGTHS,
   type PeriodComparisons,
+  type PeriodLength,
 } from "@workspace/usage/period-comparison";
 import { format, parseISO } from "date-fns";
 import { useQueryState } from "nuqs";
@@ -53,18 +54,17 @@ function Change({
   );
 }
 
-/**
- * "This period": the trailing window against the one before it. The window
- * length lives in `?period=` so a shared link opens on the same comparison.
- */
-export function UsagePeriodClient({
+interface UsagePeriodViewProps extends UsagePeriodClientProps {
+  period: PeriodLength;
+  onPeriodChange?: (period: PeriodLength) => void;
+}
+
+function UsagePeriodView({
   comparisons,
   modelDisplayNames,
-}: Readonly<UsagePeriodClientProps>) {
-  const [period, setPeriod] = useQueryState(
-    "period",
-    usageParsers.period.withOptions({ history: "replace" }),
-  );
+  period,
+  onPeriodChange,
+}: Readonly<UsagePeriodViewProps>) {
   const comparison = comparisons[period];
 
   if (!comparison) {
@@ -98,7 +98,7 @@ export function UsagePeriodClient({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <UsageToggle
           label="Period"
-          onChange={setPeriod}
+          onChange={(length) => onPeriodChange?.(length)}
           options={PERIOD_LENGTHS.map((length) => ({
             value: length,
             label: `${length} days`,
@@ -137,5 +137,27 @@ export function UsagePeriodClient({
         </div>
       </dl>
     </div>
+  );
+}
+
+/**
+ * "This period": the trailing window against the one before it. The window
+ * length lives in `?period=` so a shared link opens on the same comparison.
+ */
+export function UsagePeriodClient(props: Readonly<UsagePeriodClientProps>) {
+  const [period, setPeriod] = useQueryState(
+    "period",
+    usageParsers.period.withOptions({ history: "replace" }),
+  );
+
+  return (
+    <UsagePeriodView {...props} onPeriodChange={setPeriod} period={period} />
+  );
+}
+
+/** Suspense fallback: the default window, prerendered before the URL is readable. */
+export function UsagePeriodFallback(props: Readonly<UsagePeriodClientProps>) {
+  return (
+    <UsagePeriodView {...props} period={usageParsers.period.defaultValue} />
   );
 }
