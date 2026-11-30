@@ -13,6 +13,7 @@ import { getUsageProfile } from "@/lib/queries/usage";
 import {
   type BreakdownView,
   UsageBreakdown,
+  UsageBreakdownFallback,
 } from "./components/usage-breakdown";
 import { UsageCacheEffort } from "./components/usage-cache-effort";
 import { UsageCostScatter } from "./components/usage-cost-scatter";
@@ -74,6 +75,8 @@ export default async function UsagePage() {
     topAgent: profile.byAgent[0]?.key ?? null,
   });
 
+  const breakdownViews = getBreakdownViews(profile);
+
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-12">
       <UsageHero
@@ -89,28 +92,22 @@ export default async function UsagePage() {
 
       {/* The heatmap, period, stack-shift and breakdown sections read URL
           state via nuqs, which uses useSearchParams; under Cache Components
-          that must sit inside a Suspense boundary so the rest of the page
-          stays a static shell. */}
-      <Suspense>
-        <UsageHeatmap
-          contributions={profile.contributions}
-          modelDisplayNames={modelDisplayNames}
-        />
-      </Suspense>
+          that must sit inside a Suspense boundary. Each boundary's fallback
+          is the section's default view, so it is in the prerendered HTML. */}
+      <UsageHeatmap
+        contributions={profile.contributions}
+        modelDisplayNames={modelDisplayNames}
+      />
 
-      <Suspense>
-        <UsagePeriod
-          comparisons={profile.periods}
-          modelDisplayNames={modelDisplayNames}
-        />
-      </Suspense>
+      <UsagePeriod
+        comparisons={profile.periods}
+        modelDisplayNames={modelDisplayNames}
+      />
 
-      <Suspense>
-        <UsageStackShift
-          modelDisplayNames={modelDisplayNames}
-          weeklyShare={profile.weeklyShare}
-        />
-      </Suspense>
+      <UsageStackShift
+        modelDisplayNames={modelDisplayNames}
+        weeklyShare={profile.weeklyShare}
+      />
 
       <UsageModelCharacter
         byModel={profile.byModel}
@@ -128,13 +125,23 @@ export default async function UsagePage() {
         tokenMix={profile.tokenMix}
       />
 
-      <Suspense>
+      <Suspense
+        fallback={
+          <UsageBreakdownFallback
+            providerDisplayNames={providerDisplayNames}
+            modelDisplayNames={modelDisplayNames}
+            openWeightModelIds={openWeightModelIds}
+            title="Explorer"
+            views={breakdownViews}
+          />
+        }
+      >
         <UsageBreakdown
           providerDisplayNames={providerDisplayNames}
           modelDisplayNames={modelDisplayNames}
           openWeightModelIds={openWeightModelIds}
           title="Explorer"
-          views={getBreakdownViews(profile)}
+          views={breakdownViews}
         />
       </Suspense>
 

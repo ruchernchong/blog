@@ -108,6 +108,30 @@ const breakdownParsers = {
   dir: usageParsers.dir,
 };
 
+type BreakdownState = ReturnType<
+  typeof useQueryStates<typeof breakdownParsers>
+>[0];
+type SetBreakdown = ReturnType<
+  typeof useQueryStates<typeof breakdownParsers>
+>[1];
+
+interface UsageBreakdownContentProps extends UsageBreakdownProps {
+  state: BreakdownState;
+  setBreakdown: SetBreakdown;
+}
+
+const DEFAULT_BREAKDOWN_STATE: BreakdownState = {
+  view: breakdownParsers.view.defaultValue,
+  q: breakdownParsers.q.defaultValue,
+  provider: breakdownParsers.provider.defaultValue,
+  free: breakdownParsers.free.defaultValue,
+  open: breakdownParsers.open.defaultValue,
+  sort: breakdownParsers.sort.defaultValue,
+  dir: breakdownParsers.dir.defaultValue,
+};
+
+const ignoreBreakdownChange: SetBreakdown = async () => new URLSearchParams();
+
 function isSortColumn(column: unknown): column is UsageSortColumn {
   return USAGE_SORT_COLUMNS.includes(column as UsageSortColumn);
 }
@@ -519,34 +543,24 @@ function getTableScrollContainer(root: HTMLElement | null) {
   );
 }
 
-/**
- * The Explorer: one dataset at a time, toggled with a segmented control. Rows
- * can be searched, filtered by provider, and sorted; column visibility is
- * user-toggleable. Phones get a card list
- * instead of the grid.
- */
-export function UsageBreakdown({
+function UsageBreakdownContent({
   className,
   providerDisplayNames,
   modelDisplayNames,
   openWeightModelIds,
   title,
   views,
-}: Readonly<UsageBreakdownProps>) {
-  // The URL is the source of truth for view, filters, and sort, so a filtered
-  // breakdown is shareable. Column visibility is a display preference and stays local.
-  const [
-    {
-      view: selectedKey,
-      q: search,
-      provider: providerFilter,
-      free: isFreeOnly,
-      open: isOpenWeightsOnly,
-      sort,
-      dir,
-    },
-    setBreakdown,
-  ] = useQueryStates(breakdownParsers, { history: "replace" });
+  state: {
+    view: selectedKey,
+    q: search,
+    provider: providerFilter,
+    free: isFreeOnly,
+    open: isOpenWeightsOnly,
+    sort,
+    dir,
+  },
+  setBreakdown,
+}: Readonly<UsageBreakdownContentProps>) {
   const freeFilter = isFreeOnly ? "free" : "all";
   const sortDescriptor = useMemo<DataGridSortDescriptor>(
     () => ({
@@ -837,5 +851,41 @@ export function UsageBreakdown({
         Token usage from Anthropic excludes Claude Design at this moment.
       </Typography.Paragraph>
     </UsageSection>
+  );
+}
+
+/**
+ * The Explorer: one dataset at a time, toggled with a segmented control. Rows
+ * can be searched, filtered by provider, and sorted; column visibility is
+ * user-toggleable. Phones get a card list
+ * instead of the grid.
+ */
+export function UsageBreakdown(props: Readonly<UsageBreakdownProps>) {
+  // The URL is the source of truth for view, filters, and sort, so a filtered
+  // breakdown is shareable. Column visibility is a display preference and stays local.
+  const [state, setBreakdown] = useQueryStates(breakdownParsers, {
+    history: "replace",
+  });
+
+  return (
+    <UsageBreakdownContent
+      {...props}
+      setBreakdown={setBreakdown}
+      state={state}
+    />
+  );
+}
+
+/**
+ * Suspense fallback: the unfiltered default view, prerendered. The URL cannot
+ * be read while prerendering, so without it the Explorer is missing from the HTML.
+ */
+export function UsageBreakdownFallback(props: Readonly<UsageBreakdownProps>) {
+  return (
+    <UsageBreakdownContent
+      {...props}
+      setBreakdown={ignoreBreakdownChange}
+      state={DEFAULT_BREAKDOWN_STATE}
+    />
   );
 }

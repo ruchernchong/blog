@@ -1,5 +1,6 @@
 import type { PeriodComparisons } from "@workspace/usage/period-comparison";
-import { UsagePeriodClient } from "./usage-period.client";
+import { Suspense } from "react";
+import { UsagePeriodClient, UsagePeriodFallback } from "./usage-period.client";
 import { UsageSection } from "./usage-section";
 
 interface UsagePeriodProps {
@@ -23,10 +24,19 @@ export function UsagePeriod({
       id="period"
       title="This period"
     >
-      <UsagePeriodClient
-        comparisons={comparisons}
-        modelDisplayNames={modelDisplayNames}
-      />
+      <Suspense
+        fallback={
+          <UsagePeriodFallback
+            comparisons={comparisons}
+            modelDisplayNames={modelDisplayNames}
+          />
+        }
+      >
+        <UsagePeriodClient
+          comparisons={comparisons}
+          modelDisplayNames={modelDisplayNames}
+        />
+      </Suspense>
     </UsageSection>
   );
 }
