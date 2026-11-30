@@ -9,7 +9,6 @@
     "start": "portless run --name blog next start",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
     "lint": "biome check .",
     "format": "biome format --write .",
     "typecheck": "next typegen && tsc --noEmit",
@@ -97,8 +96,6 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@next/playwright": "16.4.6",
-    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.0.14",
     "@tailwindcss/typography": "^0.5.8",
     "@types/mdast": "^4.0.4",

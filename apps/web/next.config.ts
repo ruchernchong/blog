@@ -84,9 +84,6 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   typedRoutes: true,
   experimental: {
-    // Test builds only (see instant-nav.rig.md): lets `instant()` from
-    // @next/playwright pause request-time content. Never set on Vercel.
-    exposeTestingApiInProductionBuild: process.env.EXPOSE_TESTING_API === "1",
     mcpServer: true,
     turbopackRustReactCompiler: true,
     typedEnv: true,
