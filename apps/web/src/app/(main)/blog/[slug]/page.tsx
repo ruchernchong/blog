@@ -12,39 +12,28 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-const getPost = async (slug: string) => {
-  const post = await getPublishedPostBySlug(slug);
-
-  if (!post) {
-    return;
-  }
-
-  // Return post with images removed from metadata (using generated OG images instead)
-  return {
-    ...post,
-    metadata: {
-      ...post.metadata,
-      openGraph: { ...post.metadata.openGraph },
-      twitter: { ...post.metadata.twitter },
-    },
-  };
-};
-
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPost(slug);
+  const post = await getPublishedPostBySlug(slug);
 
   if (!post) {
     notFound();
   }
 
+  // Older posts store `/og?title=` image URLs, and that route no longer
+  // exists. Next.js fills in the generated `opengraph-image` and
+  // `twitter-image` only when `images` is absent: present with any value,
+  // even `undefined`, it skips them. So the key is removed, not cleared.
+  const { images: _openGraphImages, ...openGraph } = post.metadata.openGraph;
+  const { images: _twitterImages, ...twitter } = post.metadata.twitter;
+
   return {
     title: post.title,
     description: post.metadata.description,
-    openGraph: post.metadata.openGraph,
-    twitter: post.metadata.twitter,
+    openGraph,
+    twitter,
     alternates: {
       canonical: post.metadata.canonical,
     },

@@ -12,7 +12,6 @@ export function generatePostMetadata(
 ): PostMetadata {
   const description = summary ? truncate(summary) : "";
   const postUrl = `/blog/${slug}`;
-  const ogImageUrl = `/og?title=${encodeURIComponent(title)}`;
   const publishedTime = publishedAt
     ? publishedAt.toISOString()
     : new Date().toISOString();
@@ -28,7 +27,6 @@ export function generatePostMetadata(
       type: "article",
       publishedTime,
       url: postUrl,
-      images: [ogImageUrl],
       locale: "en_SG",
     },
     twitter: {
@@ -36,7 +34,6 @@ export function generatePostMetadata(
       site: "@ruchernchong",
       title,
       description,
-      images: [ogImageUrl],
     },
     structuredData: {
       "@context": "https://schema.org",
@@ -45,7 +42,6 @@ export function generatePostMetadata(
       dateModified: publishedTime,
       datePublished: publishedTime,
       description,
-      image: [ogImageUrl],
       url: postUrl,
       author: {
         "@type": "Person",
