@@ -126,7 +126,7 @@ values in `apps/web/src/app/globals.css`. The prose explains why those values
 exist and how to apply them.
 
 It complements `.claude/skills/design-language-system/SKILL.md`, the agent-facing
-"how to apply" skill, and `.claude/skills/blog-voice/SKILL.md` for written voice.
+"how to apply" skill, and `skills/blog-style/SKILL.md` for written voice.
 
 ## Overview
 
@@ -226,5 +226,5 @@ Style link-buttons with `buttonVariants()` from `@heroui/styles` applied to a Ne
 - **Do** drop shadows entirely in dark mode. **Don't** port light-mode elevation
   across themes.
 - **Do** write content in Singapore English with the voice in
-  `.claude/skills/blog-voice/SKILL.md`. **Don't** add hype words or marketing
+  `skills/blog-style/SKILL.md`. **Don't** add hype words or marketing
   preambles.

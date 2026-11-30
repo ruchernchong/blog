@@ -401,10 +401,16 @@ Project-specific skills are available in `.claude/skills/`:
 
 - **component-naming** - React component naming conventions (PascalCase, Domain+Role pattern, compound components)
 - **design-language-system** - Visual design tokens (coral OKLCH colours, typography, spacing, animations)
-- **blog-voice** - Personal writing voice for blog posts on ruchern.dev (Singapore English, structural patterns,
-  anti-patterns)
+The blog skills live in `skills/` at the repo root, so other agents can install them with
+`pnpm dlx skills add ruchernchong/blog`. `.claude/skills/` symlinks to them for Claude Code. Keep their frontmatter to
+the Agent Skills spec (`name` and `description` only) and reference each other by name, not by path:
 
-Invoke skills with `/component-naming`, `/design-language-system`, or `/blog-voice` when relevant.
+- **blog-style** - Voice and formatting for posts on ruchern.dev (Singapore English, words to avoid, structure, code
+  blocks, links, images, before and after examples in `references/`)
+- **blog-writing** - The fixed six-step process for every post: the work, a High/Medium/Low triage, evidence, plan,
+  draft, and the exact hand-over; also editing and auditing existing posts (`references/`, outlines in `assets/`)
+
+Invoke skills with `/component-naming`, `/design-language-system`, `/blog-style`, or `/blog-writing` when relevant.
 
 ## Documentation
 
