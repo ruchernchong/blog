@@ -14,6 +14,10 @@
       "headers": {
         "x-heroui-personal-token": "${HEROUI_PERSONAL_TOKEN}"
       }
+    },
+    "portless": {
+      "command": "pnpm",
+      "args": ["exec", "portless", "mcp"]
     }
   }
 }
