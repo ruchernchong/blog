@@ -255,7 +255,7 @@ A pnpm/Turborepo monorepo for the Next.js 16 portfolio website, private MCP serv
 
 ### Tech Stack
 
-- **Framework**: Next.js 16.4 with App Router and React 19.3
+- **Framework**: Next.js 16.5 with App Router and React 19.3
 - **Monorepo**: pnpm workspaces with Turborepo
 - **Content**: Database-backed MDX with next-mdx-remote
 - **Database**: Neon PostgreSQL with Drizzle ORM
