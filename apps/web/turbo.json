@@ -33,6 +33,29 @@
       ],
       "outputs": [".next/**", "!.next/cache/**"]
     },
+    "build:analyze": {
+      "dependsOn": ["transit"],
+      "cache": false,
+      "env": [
+        "BETTER_AUTH_*",
+        "CLOUDFLARE_ACCOUNT_ID",
+        "DATABASE_URL",
+        "GH_ACCESS_TOKEN",
+        "GITHUB_CLIENT_*",
+        "GOOGLE_CLIENT_*",
+        "IP_SALT",
+        "MCP_VERCEL_RESOURCE",
+        "NEXT_PUBLIC_*",
+        "OAUTH_PROXY_SECRET",
+        "POSTHOG_API_*",
+        "POSTHOG_PROJECT_ID",
+        "R2_*",
+        "REVALIDATE_SECRET",
+        "UPSTASH_REDIS_REST_*",
+        "VERCEL_PROJECT_PRODUCTION_URL",
+        "VERCEL_URL"
+      ]
+    },
     "start": {
       "dependsOn": ["build"],
       "cache": false,
