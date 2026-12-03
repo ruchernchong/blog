@@ -10,6 +10,7 @@ Never bypass the minimum package release age or add `minimumReleaseAgeExclude`; 
 
 - `pnpm dev` - Start the web development server via Turborepo (served on a `portless` `.localhost` URL, not raw `localhost:3000`)
 - `pnpm build` - Build all workspace packages
+- `pnpm analyze` - Production build of the web app with a Turbopack bundle report (`next build --analyze`), written to `apps/web/.next/diagnostics/analyze`
 - `pnpm start` - Start the web production server
 - `pnpm lint` - Run linting across workspaces with Biome
 - `pnpm knip` - Find unused files, exports, and dependencies (root config in `knip.json`)
