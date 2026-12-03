@@ -1,180 +1,187 @@
 {
-  "version": 2,
   "skills": {
     "better-auth-best-practices": {
+      "computedHash": "2081fb62d4e71eff44a04b0c12f0260c80e671c23d2e676eb01d4deeef196645",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": "2081fb62d4e71eff44a04b0c12f0260c80e671c23d2e676eb01d4deeef196645"
+      "sourceType": "github"
     },
     "better-auth-security-best-practices": {
+      "computedHash": "feb30ae56a26433c4f1cb81163da2116d3c0beddbb431c4d99d26d35b7da8148",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": "feb30ae56a26433c4f1cb81163da2116d3c0beddbb431c4d99d26d35b7da8148"
+      "sourceType": "github"
     },
     "claude-api": {
+      "computedHash": "3689df7116885cc33cb7f6d535d2a83379bf0f774bea4c0fe9cc89d90490392d",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "3689df7116885cc33cb7f6d535d2a83379bf0f774bea4c0fe9cc89d90490392d"
+      "sourceType": "github"
     },
     "copywriting": {
+      "computedHash": "ace5eac36a584f4d66fab8b8b6d0a3c1b6b171100bac5ca8443528da1a3487bb",
       "source": "coreyhaines31/marketingskills",
-      "sourceType": "github",
-      "computedHash": "ace5eac36a584f4d66fab8b8b6d0a3c1b6b171100bac5ca8443528da1a3487bb"
+      "sourceType": "github"
     },
     "create-auth-skill": {
+      "computedHash": "79d6ae39f1b0947cd83055fee0d1b3e835cb439f3dda324a7a3aebaa103d3c09",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": "79d6ae39f1b0947cd83055fee0d1b3e835cb439f3dda324a7a3aebaa103d3c09"
+      "sourceType": "github"
     },
     "deploy-to-vercel": {
+      "computedHash": "18a7fec359bb9eeec22d65757120c6c9dd833dd9cd579e9e68cb632ceebc55dd",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "18a7fec359bb9eeec22d65757120c6c9dd833dd9cd579e9e68cb632ceebc55dd"
+      "sourceType": "github"
     },
     "email-and-password-best-practices": {
+      "computedHash": "15d5adafd47ede09f8c6d50d8e01b0d61ef4d0ff219acd551fbce991fdfcbd82",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": "15d5adafd47ede09f8c6d50d8e01b0d61ef4d0ff219acd551fbce991fdfcbd82"
+      "sourceType": "github"
     },
     "frontend-design": {
+      "computedHash": "a7c81a25c7ea1972f7049cd0282545c72ae92237c1b45ba7b1370fab498f5f9b",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "a7c81a25c7ea1972f7049cd0282545c72ae92237c1b45ba7b1370fab498f5f9b"
+      "sourceType": "github"
     },
     "heroui-react": {
-      "source": "heroui-inc/heroui",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/heroui-react/SKILL.md",
-      "computedHash": ""
+      "source": "heroui-inc/heroui",
+      "sourceType": "github"
     },
     "mcp-builder": {
+      "computedHash": "73ded000c6f33be20cb66c12c383a7888032053745bd6c971573dbd181f62e10",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "73ded000c6f33be20cb66c12c383a7888032053745bd6c971573dbd181f62e10"
+      "sourceType": "github"
     },
     "neon-postgres": {
+      "computedHash": "5c15c641482a6a10cac84622e34894e95aec31070890142536d7996d92e341b7",
       "source": "neondatabase/agent-skills",
-      "sourceType": "github",
-      "computedHash": "5c15c641482a6a10cac84622e34894e95aec31070890142536d7996d92e341b7"
+      "sourceType": "github"
     },
     "neon-postgres-egress-optimizer": {
+      "computedHash": "6088ceb178a2bc885a3d0d7228e35251d651dcff0e645616216489e344e9ef34",
       "source": "neondatabase/agent-skills",
-      "sourceType": "github",
-      "computedHash": "6088ceb178a2bc885a3d0d7228e35251d651dcff0e645616216489e344e9ef34"
+      "sourceType": "github"
     },
     "next-bundle-optimizer": {
-      "source": "vercel/next.js",
       "commit": "14884b3cbe697d0f2b7fbe63033913974d771ea5",
-      "sourceType": "github",
+      "computedHash": "2a2d38e9ba5476f6eef7a86cc1531801b454fdcd5ee8b96745973e01b5d25397",
       "skillPath": "skills/next-bundle-optimizer/SKILL.md",
-      "computedHash": "2a2d38e9ba5476f6eef7a86cc1531801b454fdcd5ee8b96745973e01b5d25397"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-cache-components-adoption": {
-      "source": "vercel/next.js",
       "commit": "14884b3cbe697d0f2b7fbe63033913974d771ea5",
-      "sourceType": "github",
+      "computedHash": "dd5fedb5e9c248b4c22b826fa3b0c00eea09a6123dbb13ee82cc9fcc7c8b59e7",
       "skillPath": "skills/next-cache-components-adoption/SKILL.md",
-      "computedHash": "dd5fedb5e9c248b4c22b826fa3b0c00eea09a6123dbb13ee82cc9fcc7c8b59e7"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-cache-components-optimizer": {
-      "source": "vercel/next.js",
       "commit": "14884b3cbe697d0f2b7fbe63033913974d771ea5",
-      "sourceType": "github",
+      "computedHash": "cec0a6435790db4e91fcab76e1d78f3804124c9198af80a5075acd74bbc10563",
       "skillPath": "skills/next-cache-components-optimizer/SKILL.md",
-      "computedHash": "cec0a6435790db4e91fcab76e1d78f3804124c9198af80a5075acd74bbc10563"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-dev-loop": {
-      "source": "vercel/next.js",
       "commit": "14884b3cbe697d0f2b7fbe63033913974d771ea5",
-      "sourceType": "github",
+      "computedHash": "b017504d5638aed70c9f9be8d2d5719de929144217beccef6a436a1a4df6f604",
       "skillPath": "skills/next-dev-loop/SKILL.md",
-      "computedHash": "b017504d5638aed70c9f9be8d2d5719de929144217beccef6a436a1a4df6f604"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-partial-prefetching-adoption": {
-      "source": "vercel/next.js",
       "commit": "14884b3cbe697d0f2b7fbe63033913974d771ea5",
-      "sourceType": "github",
+      "computedHash": "846465406dbe131257bfeba359e9966973a63c19b732cc5551f630851a9435cc",
       "skillPath": "skills/next-partial-prefetching-adoption/SKILL.md",
-      "computedHash": "846465406dbe131257bfeba359e9966973a63c19b732cc5551f630851a9435cc"
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "next-partial-prefetching-optimizer": {
-      "source": "vercel/next.js",
       "commit": "14884b3cbe697d0f2b7fbe63033913974d771ea5",
-      "sourceType": "github",
+      "computedHash": "5c8e996eaab254eeff704c09c7e4f8fe7a30b3e09c5df65cc47fd29aae6a1cd0",
       "skillPath": "skills/next-partial-prefetching-optimizer/SKILL.md",
-      "computedHash": "5c8e996eaab254eeff704c09c7e4f8fe7a30b3e09c5df65cc47fd29aae6a1cd0"
+      "source": "vercel/next.js",
+      "sourceType": "github"
+    },
+    "next-performance": {
+      "commit": "1010711b466ab174ed92cf8803c8e9946c0d185d",
+      "computedHash": "2fb210201ecac38fa78da58ddeab7df296212f9522426ab4f69a010521c33123",
+      "skillPath": "skills/next-performance/SKILL.md",
+      "source": "vercel/next.js",
+      "sourceType": "github"
     },
     "organization-best-practices": {
+      "computedHash": "595a1c151700cc76ed9b47d3b18f3e91e45813585377a730159b8ac6b635295b",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": "595a1c151700cc76ed9b47d3b18f3e91e45813585377a730159b8ac6b635295b"
+      "sourceType": "github"
     },
     "portless": {
+      "computedHash": "",
       "source": "vercel-labs/portless",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "programmatic-seo": {
+      "computedHash": "f7256715cf5e90c3d6481dfaaeaf1409350346954936df47da23c9958e29095b",
       "source": "coreyhaines31/marketingskills",
-      "sourceType": "github",
-      "computedHash": "f7256715cf5e90c3d6481dfaaeaf1409350346954936df47da23c9958e29095b"
+      "sourceType": "github"
     },
     "redis-js": {
+      "computedHash": "4da2bc07f52684a53c33881eae3ad7d5f8bbf6c587cdaf20f8769f2a0044d3b7",
       "source": "upstash/redis-js",
-      "sourceType": "github",
-      "computedHash": "4da2bc07f52684a53c33881eae3ad7d5f8bbf6c587cdaf20f8769f2a0044d3b7"
+      "sourceType": "github"
     },
     "seo-audit": {
+      "computedHash": "bbed5ac800ae794d17e307961957e5fbd42117661957f583b034b92fff779004",
       "source": "coreyhaines31/marketingskills",
-      "sourceType": "github",
-      "computedHash": "bbed5ac800ae794d17e307961957e5fbd42117661957f583b034b92fff779004"
+      "sourceType": "github"
     },
     "skill-creator": {
+      "computedHash": "29885b078adc461d00ceacc0dd15650c2f04f41463125d9daf4fed697e02fdaf",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "29885b078adc461d00ceacc0dd15650c2f04f41463125d9daf4fed697e02fdaf"
+      "sourceType": "github"
     },
     "turborepo": {
-      "source": "vercel/turborepo",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/turborepo/SKILL.md",
-      "computedHash": ""
+      "source": "vercel/turborepo",
+      "sourceType": "github"
     },
     "two-factor-authentication-best-practices": {
+      "computedHash": "2ac31b1b04fbf7c962f94cef2c4789d0f0d621b8c83a6ecb644f7e929ccbe129",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": "2ac31b1b04fbf7c962f94cef2c4789d0f0d621b8c83a6ecb644f7e929ccbe129"
+      "sourceType": "github"
     },
     "vercel-cli-with-tokens": {
+      "computedHash": "131b5f361cb5d1b7b1c4308eec36c5f89a5f5a4e1003e5273f43aa32c383e44d",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "131b5f361cb5d1b7b1c4308eec36c5f89a5f5a4e1003e5273f43aa32c383e44d"
+      "sourceType": "github"
     },
     "vercel-composition-patterns": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
+      "computedHash": "",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "web-design-guidelines": {
+      "computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92",
       "source": "vercel-labs/agent-skills",
-      "sourceType": "github",
-      "computedHash": "4f68ae07187fb0d1fb78c88b503d089da4cf5a9d9625d1f2e425b1590bf96d92"
+      "sourceType": "github"
     },
     "webapp-testing": {
+      "computedHash": "6e8aefb199699a28f1437c3d16d57e8b7ef100b360f2de65e6b2c89f1d75de60",
       "source": "anthropics/skills",
-      "sourceType": "github",
-      "computedHash": "6e8aefb199699a28f1437c3d16d57e8b7ef100b360f2de65e6b2c89f1d75de60"
+      "sourceType": "github"
     },
     "workflow": {
-      "source": "vercel/workflow",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/workflow/SKILL.md",
-      "computedHash": ""
+      "source": "vercel/workflow",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
