@@ -8,7 +8,7 @@
     "dev:mcp-worker": "turbo run @workspace/mcp-worker#dev",
     "build": "turbo run build",
     "build:web": "turbo run @workspace/web#build",
-    "analyze": "turbo run @workspace/web#analyze",
+    "build:analyze": "turbo run @workspace/web#build:analyze",
     "start": "turbo run start",
     "start:web": "turbo run @workspace/web#start",
     "test": "turbo run test",

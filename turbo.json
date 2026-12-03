@@ -16,7 +16,7 @@
       "dependsOn": ["transit"],
       "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
-    "analyze": {
+    "build:analyze": {
       "dependsOn": ["transit"],
       "cache": false
     },
