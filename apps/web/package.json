@@ -84,7 +84,7 @@
     "remark-unwrap-images": "^4.0.0",
     "rss": "^1.2.2",
     "schema-dts": "^1.1.2",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "shiki": "^1.29.2",
     "slugify": "^1.6.6",
     "streamdown": "2.5.0",
