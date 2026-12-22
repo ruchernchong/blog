@@ -396,9 +396,6 @@ importers:
       '@shikijs/rehype':
         specifier: ^3.20.0
         version: 3.23.0
-      '@upstash/agent-analytics':
-        specifier: 0.1.3
-        version: 0.1.3(@upstash/redis@1.41.1)(typescript@7.0.2)
       '@upstash/redis':
         specifier: 1.41.1
         version: 1.41.1
@@ -4627,12 +4624,6 @@ packages:
 
   '@upsetjs/venn.js@2.0.0':
     resolution: {integrity: sha512-WbBhLrooyePuQ1VZxrJjtLvTc4NVfpOyKx0sKqioq9bX1C1m7Jgykkn8gLrtwumBioXIqam8DLxp88Adbue6Hw==}
-
-  '@upstash/agent-analytics@0.1.3':
-    resolution: {integrity: sha512-ujoA3SIl/89ZiijuyJQpd6sGhBcHfwaugvG/VnTFH9/jYPkDfL2rmqCx1lnFMh6GdirWCWEKYTLxA0aW8QS9Rg==}
-    peerDependencies:
-      '@upstash/redis': ^1.38.0
-      typescript: '>=5'
 
   '@upstash/redis@1.41.1':
     resolution: {integrity: sha512-HT5ixMRbylOM058GETYbh1DKV0Q5qL5bRf7YpOzpp3VR2YZNoYqsWznPvFWNFQEBTPcGANWoCDvA1+M2f6ub4w==}
@@ -13993,11 +13984,6 @@ snapshots:
     optionalDependencies:
       d3-selection: 3.0.0
       d3-transition: 3.0.1(d3-selection@3.0.0)
-
-  '@upstash/agent-analytics@0.1.3(@upstash/redis@1.41.1)(typescript@7.0.2)':
-    dependencies:
-      '@upstash/redis': 1.41.1
-      typescript: 7.0.2
 
   '@upstash/redis@1.41.1':
     dependencies:

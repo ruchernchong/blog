@@ -45,7 +45,6 @@
     "@octokit/rest": "^22.0.0",
     "@posthog/next": "0.4.67",
     "@shikijs/rehype": "^3.20.0",
-    "@upstash/agent-analytics": "0.1.3",
     "@upstash/redis": "1.41.1",
     "@vercel/analytics": "^1.5.0",
     "@vercel/functions": "3.6.0",
