@@ -1,5 +1,5 @@
 import type {
-  CacheTrendPoint,
+  Cost,
   EffortSummary,
   TokenBreakdown,
 } from "@workspace/usage/types";
@@ -10,17 +10,18 @@ import { UsageTokenMix } from "./usage-token-mix";
 
 interface UsageCacheEffortProps {
   tokenMix: TokenBreakdown;
-  cacheTrend: CacheTrendPoint[];
+  /** All-time savings from caching; null when nothing was priced. */
+  cacheSavings: Cost;
   effort: EffortSummary | null;
 }
 
 /**
- * "Cache & effort": how much of the prompt side was served from cache and
- * what that saved, next to the effort distribution and the all-time token mix.
+ * "Cache & effort": what caching saved and the token mix that explains it,
+ * next to the effort distribution.
  */
 export function UsageCacheEffort({
   tokenMix,
-  cacheTrend,
+  cacheSavings,
   effort,
 }: Readonly<UsageCacheEffortProps>) {
   return (
@@ -30,10 +31,12 @@ export function UsageCacheEffort({
       title="Cache & effort"
     >
       <div className="grid gap-12 lg:grid-cols-2">
-        <UsageCacheSummary cacheTrend={cacheTrend} tokenMix={tokenMix} />
+        <div className="flex flex-col gap-8">
+          <UsageCacheSummary cacheSavings={cacheSavings} tokenMix={tokenMix} />
+          <UsageTokenMix tokenMix={tokenMix} />
+        </div>
         {effort ? <UsageEffortLevels effort={effort} /> : null}
       </div>
-      <UsageTokenMix tokenMix={tokenMix} />
     </UsageSection>
   );
 }

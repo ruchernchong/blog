@@ -1,100 +1,40 @@
-import { cn, Typography } from "@heroui/react";
 import { formatTokens } from "@workspace/usage/format";
 import type { TokenBreakdown } from "@workspace/usage/types";
-import { type MixSegment, TokenMixChartClient } from "./token-mix-chart.client";
+import { UsageShareList } from "./usage-share-list";
 
 interface UsageTokenMixProps {
-  className?: string;
   tokenMix: TokenBreakdown;
 }
 
-/**
- * Category → label + HeroUI chart token. `color` feeds the chart `fill`;
- * `colorClass` is the matching Tailwind class for the legend dot (a literal so
- * Tailwind's scanner emits it). Mirrors HeroUI's documented BarChart legend
- * pattern, with the inline `style` swapped for a class.
- */
-const CATEGORIES: {
-  key: keyof TokenBreakdown;
-  label: string;
-  color: string;
-  colorClass: string;
-}[] = [
-  {
-    key: "cacheRead",
-    label: "Cache read",
-    color: "var(--chart-1)",
-    colorClass: "bg-[var(--chart-1)]",
-  },
-  {
-    key: "input",
-    label: "Input",
-    color: "var(--chart-2)",
-    colorClass: "bg-[var(--chart-2)]",
-  },
-  {
-    key: "output",
-    label: "Output",
-    color: "var(--chart-3)",
-    colorClass: "bg-[var(--chart-3)]",
-  },
-  {
-    key: "reasoning",
-    label: "Reasoning",
-    color: "var(--chart-4)",
-    colorClass: "bg-[var(--chart-4)]",
-  },
-  {
-    key: "cacheWrite",
-    label: "Cache write",
-    color: "var(--chart-5)",
-    colorClass: "bg-[var(--chart-5)]",
-  },
+const CATEGORIES: { key: keyof TokenBreakdown; label: string }[] = [
+  { key: "cacheRead", label: "Cache read" },
+  { key: "input", label: "Input" },
+  { key: "output", label: "Output" },
+  { key: "reasoning", label: "Reasoning" },
+  { key: "cacheWrite", label: "Cache write" },
 ];
 
-/**
- * Server component: shapes the all-time token mix into coloured segments and
- * renders the heading + legend. Only the stacked bar is a client leaf.
- */
-export function UsageTokenMix({
-  className,
-  tokenMix,
-}: Readonly<UsageTokenMixProps>) {
-  const total = CATEGORIES.reduce((sum, c) => sum + tokenMix[c.key], 0);
-  const ordered = CATEGORIES.map((category) => ({
-    ...category,
-    value: tokenMix[category.key],
-    pct: total > 0 ? (tokenMix[category.key] / total) * 100 : 0,
-  }))
-    .filter((segment) => segment.value > 0)
-    .sort((a, b) => b.value - a.value);
-
-  const segments: MixSegment[] = ordered.map(
-    ({ key, label, value, pct, color }) => ({ key, label, value, pct, color }),
-  );
+/** All-time tokens by category, largest first. */
+export function UsageTokenMix({ tokenMix }: Readonly<UsageTokenMixProps>) {
+  const total = CATEGORIES.reduce((sum, { key }) => sum + tokenMix[key], 0);
+  const shares = CATEGORIES.filter(({ key }) => tokenMix[key] > 0)
+    .sort((a, b) => tokenMix[b.key] - tokenMix[a.key])
+    .map(({ key, label }) => ({
+      key,
+      label,
+      value: formatTokens(tokenMix[key]),
+      share: tokenMix[key] / total,
+    }));
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
         <h3 className="font-semibold text-xl">Token mix</h3>
         <p className="text-muted text-sm">
-          All {formatTokens(total)} tokens by category
+          All {formatTokens(total)} tokens by category.
         </p>
       </div>
-      <TokenMixChartClient segments={segments} total={total} />
-      <ul className="flex flex-wrap gap-4">
-        {ordered.map((segment) => (
-          <li className="flex items-center gap-2" key={segment.key}>
-            <span
-              className={`size-3 shrink-0 rounded-full ${segment.colorClass}`}
-            />
-            <Typography type="body-sm">{segment.label}</Typography>
-            <Typography color="muted" type="body-sm">
-              {formatTokens(segment.value)} ({Math.round(segment.pct)}%)
-            </Typography>
-          </li>
-        ))}
-      </ul>
+      <UsageShareList shares={shares} />
     </div>
   );
 }

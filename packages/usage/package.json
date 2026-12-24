@@ -11,6 +11,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./format": "./src/format.ts",
+    "./heatmap-intensity": "./src/heatmap-intensity.ts",
     "./heatmap-layout": "./src/heatmap-layout.ts",
     "./model-character": "./src/model-character.ts",
     "./narrative": "./src/narrative.ts",

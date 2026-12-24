@@ -11,31 +11,19 @@ const tokenMix = {
 };
 
 describe("UsageCacheSummary", () => {
-  it("should show the hit rate, savings and labelled weekly columns", async () => {
+  it("should show the all-time savings and hit rate", async () => {
     const screen = await render(
-      <UsageCacheSummary
-        cacheTrend={[
-          { week: "2026-01-05", hitRate: 0.62, savings: 1200 },
-          { week: "2026-01-12", hitRate: null, savings: null },
-        ]}
-        tokenMix={tokenMix}
-      />,
+      <UsageCacheSummary cacheSavings={1500} tokenMix={tokenMix} />,
     );
 
     await expect.element(screen.getByText("60%")).toBeInTheDocument();
-    await expect.element(screen.getByText("US$1.2K")).toBeInTheDocument();
-    await expect
-      .element(screen.getByLabelText("Week of 5 Jan 2026: 62% cache hit"))
-      .toBeInTheDocument();
-    await expect
-      .element(screen.getByLabelText("Week of 12 Jan 2026: idle"))
-      .toBeInTheDocument();
+    await expect.element(screen.getByText("US$1.5K")).toBeInTheDocument();
   });
 
   it("should fall back when nothing is cached or priced", async () => {
     const screen = await render(
       <UsageCacheSummary
-        cacheTrend={[]}
+        cacheSavings={null}
         tokenMix={{ ...tokenMix, input: 0, cacheRead: 0, cacheWrite: 0 }}
       />,
     );

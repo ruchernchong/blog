@@ -16,11 +16,10 @@ import {
   UsageBreakdownFallback,
 } from "./components/usage-breakdown";
 import { UsageCacheEffort } from "./components/usage-cache-effort";
-import { UsageCostScatter } from "./components/usage-cost-scatter";
 import { UsageHeatmap } from "./components/usage-heatmap";
 import { UsageHero } from "./components/usage-hero";
 import { UsageLastUpdated } from "./components/usage-last-updated";
-import { UsageModelCharacter } from "./components/usage-model-character";
+import { UsageModelCosts } from "./components/usage-model-costs";
 import { UsageModelDrawer } from "./components/usage-model-drawer";
 import { UsagePeriod } from "./components/usage-period";
 import { UsageStackShift } from "./components/usage-stack-shift";
@@ -80,7 +79,6 @@ export default async function UsagePage() {
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-12">
       <UsageHero
-        description={description}
         lastUpdated={
           profile.lastUpdated ? (
             <UsageLastUpdated date={profile.lastUpdated} />
@@ -95,6 +93,7 @@ export default async function UsagePage() {
           that must sit inside a Suspense boundary. Each boundary's fallback
           is the section's default view, so it is in the prerendered HTML. */}
       <UsageHeatmap
+        bestDay={profile.summary.bestDay}
         contributions={profile.contributions}
         modelDisplayNames={modelDisplayNames}
       />
@@ -109,18 +108,13 @@ export default async function UsagePage() {
         weeklyShare={profile.weeklyShare}
       />
 
-      <UsageModelCharacter
-        byModel={profile.byModel}
-        modelDisplayNames={modelDisplayNames}
-      />
-
-      <UsageCostScatter
+      <UsageModelCosts
         byModel={profile.byModel}
         modelDisplayNames={modelDisplayNames}
       />
 
       <UsageCacheEffort
-        cacheTrend={profile.cacheTrend}
+        cacheSavings={profile.cacheSavings}
         effort={profile.effort}
         tokenMix={profile.tokenMix}
       />

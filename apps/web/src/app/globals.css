@@ -2,6 +2,10 @@
 @import "@heroui/styles";
 @import "@heroui-pro/react/css";
 
+/* The heatmap's colour classes live in this package, outside the app that
+   Tailwind scans by default. */
+@source "../../../../packages/usage/src";
+
 @plugin "@tailwindcss/typography";
 
 @theme inline {
@@ -212,11 +216,13 @@
     --overlay-shadow: 0 0 0 0 transparent inset; /* No shadow on dark mode */
     --field-shadow: 0 0 0 0 transparent inset; /* Transparent shadow to allow ring utilities to work */
 
-    --chart-1: oklch(from var(--accent) calc(l - 0.24) c h);
-    --chart-2: oklch(from var(--accent) calc(l - 0.12) c h);
+    /* Mirrors the light ramp so --chart-1 is always the step furthest from the
+       surface: the strongest mark must be the brightest one on dark. */
+    --chart-1: oklch(from var(--accent) calc(l + 0.24) c h);
+    --chart-2: oklch(from var(--accent) calc(l + 0.12) c h);
     --chart-3: var(--accent);
-    --chart-4: oklch(from var(--accent) calc(l + 0.12) c h);
-    --chart-5: oklch(from var(--accent) calc(l + 0.24) c h);
+    --chart-4: oklch(from var(--accent) calc(l - 0.12) c h);
+    --chart-5: oklch(from var(--accent) calc(l - 0.24) c h);
 
     --series-1: #3987e5;
     --series-2: #d95926;

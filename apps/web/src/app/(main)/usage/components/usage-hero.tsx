@@ -4,37 +4,55 @@ import {
   formatTokens,
 } from "@workspace/usage/format";
 import type { UsageNarrativePart } from "@workspace/usage/narrative";
-import type { UsageSummary } from "@workspace/usage/types";
+import { HIGH_USAGE_TOKENS, type UsageSummary } from "@workspace/usage/types";
+import { format, parseISO } from "date-fns";
 import type { ReactNode } from "react";
 
 interface UsageHeroProps {
   summary: UsageSummary;
   /** Generated summary sentence parts, or null when there is no usage yet. */
   narrative: UsageNarrativePart[] | null;
-  /** Page description, shown as the API-equivalent disclaimer. */
-  description: string;
   /** Last-updated stamp, rendered next to the eyebrow. */
   lastUpdated?: ReactNode;
 }
 
 /**
  * Editorial opener for `/usage`: the generated one-sentence story set large,
- * then the headline figures as oversized numerals rather than KPI cards.
+ * then the figures the sentence leaves out. Each carries a note that says what
+ * it is measured against, so none needs a paragraph of explanation.
  */
 export function UsageHero({
   summary,
   narrative,
-  description,
   lastUpdated,
 }: Readonly<UsageHeroProps>) {
+  const { activeDays, agents, bestDay, highUsageDays, models, totalCost } =
+    summary;
   const figures = [
     {
       label: "API equivalent",
-      value: formatCurrencyCompact(summary.totalCost),
+      value: formatCurrencyCompact(totalCost),
+      note: "At list prices, not what I paid",
     },
-    { label: "Tokens", value: formatTokens(summary.totalTokens) },
-    { label: "Active days", value: formatNumber(summary.activeDays) },
-    { label: "Models", value: formatNumber(summary.models.length) },
+    ...(bestDay
+      ? [
+          {
+            label: "Busiest day",
+            value: formatTokens(bestDay.tokens),
+            note: `Tokens on ${format(parseISO(bestDay.date), "d MMM yyyy")}`,
+          },
+        ]
+      : []),
+    {
+      label: `${formatTokens(HIGH_USAGE_TOKENS)}+ token days`,
+      value: formatNumber(highUsageDays),
+      note: `Of ${formatNumber(activeDays)} active ${activeDays === 1 ? "day" : "days"}`,
+    },
+    {
+      label: "Models",
+      value: formatNumber(models.length),
+      note: `Across ${formatNumber(agents.length)} ${agents.length === 1 ? "agent" : "agents"}`,
+    },
   ];
 
   return (
@@ -53,20 +71,17 @@ export function UsageHero({
 
       <dl className="grid grid-cols-2 gap-6 border-border border-t pt-6 lg:grid-cols-4">
         {figures.map((figure) => (
-          <div className="flex flex-col-reverse gap-2" key={figure.label}>
+          <div className="flex flex-col gap-2" key={figure.label}>
             <dt className="font-medium text-muted text-xs uppercase tracking-wider">
               {figure.label}
             </dt>
-            <dd className="font-bold text-4xl tabular-nums tracking-tighter sm:text-6xl">
+            <dd className="font-bold text-3xl tracking-tighter sm:text-5xl">
               {figure.value}
             </dd>
+            <dd className="text-muted text-sm">{figure.note}</dd>
           </div>
         ))}
       </dl>
-
-      <p className="max-w-2xl text-muted text-sm leading-relaxed">
-        {description}
-      </p>
     </header>
   );
 }

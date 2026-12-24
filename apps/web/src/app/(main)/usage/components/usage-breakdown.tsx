@@ -16,7 +16,6 @@ import {
   type DataGridSelection,
   type DataGridSortDescriptor,
   NumberValue,
-  Segment,
 } from "@heroui-pro/react";
 import {
   Cancel01Icon,
@@ -48,6 +47,7 @@ import {
 } from "./usage-breakdown-rows";
 import { UsageSection } from "./usage-section";
 import { UsageSortControl } from "./usage-sort-control";
+import { UsageToggle } from "./usage-toggle.client";
 
 export interface BreakdownView {
   id: UsageBreakdownView;
@@ -68,7 +68,7 @@ interface UsageBreakdownProps {
 
 const HIDEABLE_COLUMNS = [
   { id: "provider", label: "Provider" },
-  { id: "trend", label: "Trend" },
+  { id: "trend", label: "Last 90 days" },
   { id: "tokens", label: "Tokens" },
   { id: "cost", label: "API Equivalent" },
   { id: "costPerMillionTokens", label: "$ / 1M Tokens" },
@@ -237,17 +237,18 @@ function OpenWeightsChip({
 function getColumns({
   names,
   openWeightModelIds,
-  viewId,
+  view,
 }: {
   names: BreakdownNames;
   openWeightModelIds: ReadonlySet<string>;
-  viewId: string;
+  view: BreakdownView;
 }): DataGridColumn<UsageBreakdownRow>[] {
+  const { id: viewId, label: viewLabel } = view;
   const { providerDisplayNames } = names;
   const columns: DataGridColumn<UsageBreakdownRow>[] = [
     {
       id: "key",
-      header: "Model",
+      header: viewLabel,
       accessorKey: "key",
       isRowHeader: true,
       allowsSorting: true,
@@ -292,31 +293,34 @@ function getColumns({
         ]),
     {
       id: "trend",
-      header: "Trend",
+      header: "Last 90 days",
       align: "end",
       // A sparkline reads fine at this size; spare width goes to the text columns.
       width: 110,
       minWidth: 110,
-      cell: (row) => (
-        <AreaChart
-          aria-hidden
-          className="w-full"
-          data={row.sparkline.map((value) => ({ value }))}
-          height={32}
-          margin={{ bottom: 0, left: 0, right: 0, top: 2 }}
-        >
-          <AreaChart.Area
-            dataKey="value"
-            dot={false}
-            fill="var(--color-accent)"
-            fillOpacity={0.1}
-            isAnimationActive={false}
-            stroke="var(--color-accent)"
-            strokeWidth={1.5}
-            type="monotone"
-          />
-        </AreaChart>
-      ),
+      cell: (row) =>
+        row.sparkline.some((value) => value > 0) ? (
+          <AreaChart
+            aria-hidden
+            className="w-full"
+            data={row.sparkline.map((value) => ({ value }))}
+            height={32}
+            margin={{ bottom: 0, left: 0, right: 0, top: 2 }}
+          >
+            <AreaChart.Area
+              dataKey="value"
+              dot={false}
+              fill="var(--color-accent)"
+              fillOpacity={0.1}
+              isAnimationActive={false}
+              stroke="var(--color-accent)"
+              strokeWidth={1.5}
+              type="monotone"
+            />
+          </AreaChart>
+        ) : (
+          <span className="text-muted">Not used</span>
+        ),
     },
     {
       id: "tokens",
@@ -602,14 +606,10 @@ function UsageBreakdownContent({
     });
   };
 
-  const handleViewChange = (key: string | number) => {
-    const next = views.find((view) => view.id === String(key));
-    if (!next) {
-      return;
-    }
+  const handleViewChange = (view: UsageBreakdownView) => {
     // `null` resets each key to its default and drops it from the URL.
     setBreakdown({
-      view: next.id,
+      view,
       q: null,
       provider: null,
       free: null,
@@ -697,14 +697,14 @@ function UsageBreakdownContent({
       getColumns({
         names,
         openWeightModelIds: openWeightModelIdSet,
-        viewId: active.id,
+        view: active,
       }).filter(
         (column) =>
           column.id === "key" ||
           shownColumns === "all" ||
           shownColumns.has(column.id),
       ),
-    [active.id, names, openWeightModelIdSet, shownColumns],
+    [active, names, openWeightModelIdSet, shownColumns],
   );
 
   const columnOptions =
@@ -726,18 +726,12 @@ function UsageBreakdownContent({
       title={title}
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <Segment
-          selectedKey={selectedKey}
-          onSelectionChange={handleViewChange}
-          size="sm"
-        >
-          {views.map((view) => (
-            <Segment.Item key={view.id} id={view.id}>
-              <Segment.Separator />
-              {view.label}
-            </Segment.Item>
-          ))}
-        </Segment>
+        <UsageToggle
+          label="Group by"
+          onChange={handleViewChange}
+          options={views.map(({ id, label }) => ({ value: id, label }))}
+          value={active.id}
+        />
         <div className="hidden md:block">
           <ColumnsMenu
             columnOptions={columnOptions}
@@ -764,9 +758,12 @@ function UsageBreakdownContent({
           search={search}
           showOpenWeights={active.id === "model"}
         />
-        <Chip color="accent" size="sm" variant="soft">
+        <span
+          className="shrink-0 whitespace-nowrap text-muted text-sm tabular-nums"
+          role="status"
+        >
           {sortedRows.length} {sortedRows.length === 1 ? "row" : "rows"}
-        </Chip>
+        </span>
       </div>
       {hasActiveFilters && (
         <div className="flex flex-wrap items-center gap-2">

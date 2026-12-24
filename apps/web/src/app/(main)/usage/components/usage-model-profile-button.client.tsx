@@ -27,12 +27,12 @@ export function UsageModelProfileButton({
   return (
     <Button
       aria-label={`View profile for ${label}`}
-      className="h-auto min-w-0 gap-2 self-start px-0 text-accent"
+      className="min-w-0 gap-2 px-2"
       onPress={() => void setModel(model)}
       size="sm"
       variant="ghost"
     >
-      View profile
+      <span className="hidden sm:inline">View profile</span>
       <HugeiconsIcon icon={ArrowRight01Icon} size={14} strokeWidth={2} />
     </Button>
   );
@@ -41,8 +41,11 @@ export function UsageModelProfileButton({
 /** Same footprint as the button, for the Suspense fallback. */
 export function UsageModelProfileButtonFallback() {
   return (
-    <span aria-hidden="true" className="h-5 text-muted text-sm">
-      View profile
+    <span
+      aria-hidden="true"
+      className="inline-block h-8 w-8 px-2 text-muted text-sm sm:w-auto"
+    >
+      <span className="hidden sm:inline">View profile</span>
     </span>
   );
 }

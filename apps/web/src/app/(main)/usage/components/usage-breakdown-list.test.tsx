@@ -52,6 +52,29 @@ describe("UsageBreakdownList", () => {
     await expect.element(screen.getByText("opus")).toBeInTheDocument();
   });
 
+  it("should cap a long list until Show all", async () => {
+    const rows = Array.from({ length: 12 }, (_, index) => ({
+      ...row,
+      key: `m${index + 1}`,
+    }));
+    const screen = await render(
+      <UsageBreakdownList names={names} rows={rows} viewId="model" />,
+    );
+
+    const last = screen.getByText("m12", { exact: true });
+    await expect
+      .element(screen.getByText("m10", { exact: true }))
+      .toBeInTheDocument();
+    await expect.element(last).not.toBeInTheDocument();
+
+    await screen.getByRole("button", { name: "Show all 12 rows" }).click();
+
+    await expect.element(last).toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("button", { name: "Show fewer rows" }))
+      .toHaveAttribute("aria-expanded", "true");
+  });
+
   it("should render the empty state", async () => {
     const screen = await render(
       <UsageBreakdownList names={names} rows={[]} viewId="model" />,

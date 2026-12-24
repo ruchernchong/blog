@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TokenBreakdown, UsageFact } from "./types";
 import {
-  buildCacheTrend,
   buildWeeklyShare,
   isoWeekStart,
   memberShareKey,
@@ -134,40 +133,6 @@ describe("buildWeeklyShare", () => {
 
   it("should return empty series when there are no facts", () => {
     expect(buildWeeklyShare([])).toEqual({ weeks: [], models: [], agents: [] });
-  });
-});
-
-describe("buildCacheTrend", () => {
-  it("should compute weekly hit rate and sum priced savings", () => {
-    const trend = buildCacheTrend([
-      fact("2026-01-05", "opus", 100, {
-        tokens: {
-          input: 20,
-          output: 0,
-          cacheRead: 60,
-          cacheWrite: 20,
-          reasoning: 0,
-        },
-        cacheSavings: 1.5,
-      }),
-      fact("2026-01-06", "free", 100, {
-        tokens: {
-          input: 100,
-          output: 0,
-          cacheRead: 0,
-          cacheWrite: 0,
-          reasoning: 0,
-        },
-        cacheSavings: null,
-      }),
-      fact("2026-01-19", "free", 10, { cacheSavings: null }),
-    ]);
-
-    expect(trend).toEqual([
-      { week: "2026-01-05", hitRate: 60 / 200, savings: 1.5 },
-      { week: "2026-01-12", hitRate: null, savings: null },
-      { week: "2026-01-19", hitRate: 0, savings: null },
-    ]);
   });
 });
 

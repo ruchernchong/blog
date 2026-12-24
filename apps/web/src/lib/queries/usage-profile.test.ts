@@ -114,7 +114,7 @@ describe("getUsageProfile", () => {
 
     expect(profile.contributions).toEqual([]);
     expect(profile.weeklyShare).toEqual({ weeks: [], models: [], agents: [] });
-    expect(profile.cacheTrend).toEqual([]);
+    expect(profile.cacheSavings).toBeNull();
     expect(profile.periods).toEqual({ 7: null, 30: null, 90: null });
     expect(profile.summary.bestDay).toBeNull();
     expect(profile.lastUpdated).toBeNull();
@@ -180,7 +180,7 @@ describe("getUsageProfile", () => {
     expect(profile.contributions).toHaveLength(6);
     expect(profile.contributions[2].totals.tokens).toBe(0);
     expect(profile.contributions.map((day) => day.intensity)).toEqual([
-      1, 3, 0, 2, 0, 4,
+      1, 1, 0, 1, 0, 1,
     ]);
     // An all-unpriced day reports a null cost, and only the top 4 models are kept.
     expect(profile.contributions[3].totals.cost).toBeNull();
@@ -217,9 +217,44 @@ describe("getUsageProfile", () => {
     expect(profile.summary.activeDays).toBe(4);
     expect(profile.summary.longestStreak).toBe(2);
     expect(profile.summary.currentStreak).toBe(1);
-    expect(profile.summary.bestDay?.date).toBe("2026-01-01");
+    // Most tokens (504), not the most expensive day (2026-01-01 at $2.50).
+    expect(profile.summary.bestDay).toEqual({
+      date: "2026-01-05",
+      cost: 1,
+      tokens: 504,
+    });
+    expect(profile.summary.highUsageDays).toBe(0);
     expect(profile.effort?.classifiedSessionCount).toBe(2);
     expect(profile.lastUpdated).toBe("2026-01-09T00:00:00.000Z");
+  });
+
+  it("should count days from 1B tokens and keep the earliest peak on a tie", async () => {
+    const billion = 1_000_000_000;
+    mocks.batchResult = [
+      [
+        { ...base, date: "2026-01-01", totalTokens: billion - 1 },
+        { ...base, date: "2026-01-02", totalTokens: billion },
+        // Split across agents: the day's total is what counts.
+        { ...base, date: "2026-01-03", totalTokens: billion },
+        {
+          ...base,
+          date: "2026-01-03",
+          agent: "codex",
+          totalTokens: billion,
+        },
+        { ...base, date: "2026-01-04", totalTokens: 2 * billion },
+      ],
+      [],
+      fixtureRegistry,
+    ];
+
+    const { contributions, summary } = await getUsageProfile();
+
+    expect(summary.highUsageDays).toBe(3);
+    // The heatmap's top level marks exactly the days in that count.
+    expect(contributions.map((day) => day.intensity)).toEqual([3, 4, 4, 4]);
+    expect(summary.bestDay?.date).toBe("2026-01-03");
+    expect(summary.bestDay?.tokens).toBe(2 * billion);
   });
 
   it("should expose rollup spans, weekly share and cache trend", async () => {
@@ -295,20 +330,8 @@ describe("getUsageProfile", () => {
     ]);
 
     // 3M cache reads at $1 input vs $0.10 cache read saves $2.70. The unpriced
-    // model contributes to the hit rate but not to savings.
-    expect(profile.cacheTrend).toHaveLength(3);
-    expect(profile.cacheTrend[0].week).toBe("2026-01-05");
-    expect(profile.cacheTrend[0].hitRate).toBe(0.75);
-    expect(profile.cacheTrend[0].savings).toBeCloseTo(2.7);
-    expect(profile.cacheTrend[1]).toEqual({
-      week: "2026-01-12",
-      hitRate: null,
-      savings: null,
-    });
-    expect(profile.cacheTrend[2].hitRate).toBeCloseTo(
-      MILLION / (MILLION + 100),
-    );
-    expect(profile.cacheTrend[2].savings).toBe(0);
+    // model does not contribute.
+    expect(profile.cacheSavings).toBeCloseTo(2.7);
     // Period leaders come from uncapped totals across the whole window.
     expect(profile.periods[30]?.current.topModel).toBe("cached");
   });

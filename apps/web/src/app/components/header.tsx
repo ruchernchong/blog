@@ -13,6 +13,16 @@ const links: { title: string; href: Route }[] = [
   ...navLinks,
 ];
 
+/** Scrolls the nav pill so the current page's link clears its faded edges. */
+function centreInNav(link: HTMLAnchorElement | null) {
+  const nav = link?.parentElement;
+  if (!nav) return;
+  const linkBox = link.getBoundingClientRect();
+  const navBox = nav.getBoundingClientRect();
+  nav.scrollLeft +=
+    linkBox.left + linkBox.width / 2 - (navBox.left + navBox.width / 2);
+}
+
 export function Header() {
   const pathname = usePathname();
 
@@ -31,6 +41,9 @@ export function Header() {
               <Link
                 key={title}
                 href={href}
+                // Runs when a link becomes the active one, on load and on
+                // navigation. Phones cannot fit every link.
+                ref={isActive ? centreInNav : undefined}
                 className={cn(
                   "shrink-0 rounded-full px-3 py-1.5 text-sm transition-colors",
                   isActive

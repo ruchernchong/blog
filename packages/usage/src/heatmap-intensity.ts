@@ -1,10 +1,14 @@
+import { formatTokens } from "./format";
+import { type DayContribution, HIGH_USAGE_TOKENS } from "./types";
+
 /**
  * Intensity bucket (0…4) → cell colour for the contribution heatmap. Level 0 is
  * a faint neutral (`bg-default`, which adapts in dark mode) for empty/zero days;
- * levels 1–4 climb the coral `--chart-*` ramp (medium-light → dark, all derived
- * from `--accent`) so the lowest activity already reads as coral and stays clear
- * of the empty cells. Plain module (no "use client") so both the server shell
- * (legend) and the client grid can import the array.
+ * levels 1–4 climb the coral `--chart-*` ramp (all derived from `--accent`),
+ * each step further from the page surface. The ramp mirrors in dark mode, so
+ * the busiest days are the darkest on light and the brightest on dark. Plain
+ * module (no "use client") so both the server shell (legend) and the client
+ * grid can import the array.
  *
  * Note: this theme has no `primary` token — coral is `--accent`, exposed as the
  * `--chart-*` steps — so we use those, not `bg-primary` (which falls to grey).
@@ -16,3 +20,23 @@ export const INTENSITY_CLASSES = [
   "bg-[var(--chart-2)]",
   "bg-[var(--chart-1)]",
 ] as const;
+
+/** Fewest tokens a day needs for levels 1 to 4. */
+const INTENSITY_FLOORS = [1, 100_000_000, 300_000_000, HIGH_USAGE_TOKENS];
+
+/** Legend text for each level, in the same order as the classes. */
+export const INTENSITY_LABELS = [
+  "None",
+  `<${formatTokens(INTENSITY_FLOORS[1])}`,
+  ...INTENSITY_FLOORS.slice(1).map((floor) => `${formatTokens(floor)}+`),
+];
+
+/**
+ * Heatmap level for a day's token total. The steps are fixed rather than
+ * quantiles, so a colour always means the same volume and the top level is
+ * exactly the days counted by `UsageSummary.highUsageDays`.
+ */
+export function intensityOf(tokens: number): DayContribution["intensity"] {
+  return INTENSITY_FLOORS.filter((floor) => tokens >= floor)
+    .length as DayContribution["intensity"];
+}

@@ -110,14 +110,14 @@ function UsagePeriodView({
         </span>
       </div>
 
-      <dl className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
         {figures.map((figure) => (
           <div className="flex flex-col gap-2" key={figure.label}>
             <dt className="font-medium text-muted text-xs uppercase tracking-wider">
               {figure.label}
             </dt>
             <dd className="flex flex-col gap-2">
-              <span className="font-bold text-3xl tabular-nums tracking-tight">
+              <span className="font-bold text-2xl tabular-nums tracking-tight sm:text-3xl">
                 {figure.value}
               </span>
               <Change days={days} value={figure.change} />
@@ -129,7 +129,7 @@ function UsagePeriodView({
             Top model
           </dt>
           <dd
-            className="truncate font-bold text-3xl tracking-tight"
+            className="font-bold text-2xl tracking-tight sm:truncate sm:text-3xl"
             title={topModel}
           >
             {topModel}
