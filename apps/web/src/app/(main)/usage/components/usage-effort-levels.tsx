@@ -1,5 +1,6 @@
 import { formatNumber } from "@workspace/usage/format";
 import { type EffortSummary, effortLevelLabel } from "@workspace/usage/types";
+import { UsageSection } from "./usage-section";
 import { UsageShareList } from "./usage-share-list";
 
 interface UsageEffortLevelsProps {
@@ -22,12 +23,9 @@ export function UsageEffortLevels({
       : `${formatNumber(classifiedSessionCount)} of ${formatNumber(totalSessions)} sessions classified.`;
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <h3 className="font-semibold text-xl">Effort levels</h3>
-        <p className="text-muted text-sm">{caption}</p>
-      </div>
+    <UsageSection description={caption} id="effort" title="Effort levels">
       <UsageShareList
+        label="Sessions by effort level"
         shares={levels.map(({ level, sessionCount }) => ({
           key: level,
           label: effortLevelLabel(level),
@@ -38,6 +36,6 @@ export function UsageEffortLevels({
               : 0,
         }))}
       />
-    </div>
+    </UsageSection>
   );
 }

@@ -33,7 +33,11 @@ export default defineConfig({
         // every hook with "Cannot read properties of null" on a cold cache.
         optimizeDeps: {
           include: [
+            "@heroui-pro/react/area-chart",
+            "@heroui-pro/react/data-grid",
+            "@heroui-pro/react/number-value",
             "@heroui-pro/react/segment",
+            "next/image",
             "next/server",
             "nuqs",
             "nuqs/adapters/testing",

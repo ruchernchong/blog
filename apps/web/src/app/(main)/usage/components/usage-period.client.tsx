@@ -38,7 +38,7 @@ function Change({
   days,
 }: Readonly<{ value: number | null; days: number }>) {
   if (value === null) {
-    return <span className="text-muted text-sm">No prior {days} days</span>;
+    return <span className="text-muted text-xs">No prior {days} days</span>;
   }
   let arrow = "▬";
   if (value > 0) {
@@ -47,7 +47,7 @@ function Change({
     arrow = "▼";
   }
   return (
-    <span className="text-muted text-sm tabular-nums">
+    <span className="text-muted text-xs tabular-nums">
       <span aria-hidden="true">{arrow} </span>
       {percent.format(value)} vs previous {days} days
     </span>
@@ -94,7 +94,7 @@ function UsagePeriodView({
   ];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <UsageToggle
           label="Period"
@@ -110,28 +110,25 @@ function UsagePeriodView({
         </span>
       </div>
 
-      <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-4">
         {figures.map((figure) => (
-          <div className="flex flex-col gap-2" key={figure.label}>
+          <div className="flex flex-col" key={figure.label}>
             <dt className="font-medium text-muted text-xs uppercase tracking-wider">
               {figure.label}
             </dt>
-            <dd className="flex flex-col gap-2">
-              <span className="font-bold text-2xl tabular-nums tracking-tight sm:text-3xl">
+            <dd className="flex flex-col">
+              <span className="font-bold text-2xl tabular-nums tracking-tight">
                 {figure.value}
               </span>
               <Change days={days} value={figure.change} />
             </dd>
           </div>
         ))}
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col">
           <dt className="font-medium text-muted text-xs uppercase tracking-wider">
             Top model
           </dt>
-          <dd
-            className="font-bold text-2xl tracking-tight sm:truncate sm:text-3xl"
-            title={topModel}
-          >
+          <dd className="font-bold text-2xl tracking-tight" title={topModel}>
             {topModel}
           </dd>
         </div>

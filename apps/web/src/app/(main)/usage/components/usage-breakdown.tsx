@@ -9,25 +9,29 @@ import {
   SearchField,
   Typography,
 } from "@heroui/react";
+import { AreaChart } from "@heroui-pro/react/area-chart";
 import {
-  AreaChart,
   DataGrid,
   type DataGridColumn,
   type DataGridSelection,
   type DataGridSortDescriptor,
-  NumberValue,
-} from "@heroui-pro/react";
+} from "@heroui-pro/react/data-grid";
+import { NumberValue } from "@heroui-pro/react/number-value";
 import {
   Cancel01Icon,
   FilterHorizontalIcon,
   LayoutTable02Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { providerLogoUrl } from "@workspace/usage/providers";
 import type { Cost, UsageBreakdownRow } from "@workspace/usage/types";
-import Image from "next/image";
-import { useQueryStates } from "nuqs";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useQueryState, useQueryStates } from "nuqs";
+import {
+  type CSSProperties,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   USAGE_SORT_COLUMNS,
   type UsageBreakdownView,
@@ -35,6 +39,7 @@ import {
   usageParsers,
 } from "../searchParams";
 import { FreeModelChip } from "./free-model-chip";
+import { ProviderLogo } from "./provider-logo";
 import { UsageBreakdownList } from "./usage-breakdown-list";
 import {
   type BreakdownNames,
@@ -44,7 +49,9 @@ import {
   type ProviderOption,
   providerOptionsFor,
   rowDisplayName,
+  rowProviders,
 } from "./usage-breakdown-rows";
+import { UsageModelProfileButton } from "./usage-model-profile-button";
 import { UsageSection } from "./usage-section";
 import { UsageSortControl } from "./usage-sort-control";
 import { UsageToggle } from "./usage-toggle.client";
@@ -75,16 +82,19 @@ const HIDEABLE_COLUMNS = [
   { id: "messages", label: "Messages" },
 ];
 
+/** Off until asked for, so the grid fits beside the page's other views. */
+const HIDDEN_BY_DEFAULT = new Set(["provider", "messages"]);
+
 /** Fixed metrics required by DataGrid `virtualized` (RAC TableLayout). */
-const GRID_ROW_HEIGHT = 56;
+const GRID_ROW_HEIGHT = 44;
 const GRID_HEADING_HEIGHT = 40;
 /**
  * `allowsColumnResize` wraps the grid in an `overflow: auto` resizable
  * container, so that is the element the sticky header and pinned column stick
- * to. Capping its height (roughly a dozen rows) makes it the one scroller.
+ * to. Capping its height (14 rows) makes it the one scroller.
  */
 const GRID_SCROLL_CLASS =
-  "[&_[data-slot=table-resizable-container]]:max-h-[720px]";
+  "[&_[data-slot=table-resizable-container]]:max-h-[656px]";
 /**
  * Virtualized cells sit in absolutely positioned wrappers, which traps the
  * cell's own `position: sticky`. Make the start-pinned wrapper sticky instead;
@@ -94,6 +104,16 @@ const GRID_SCROLL_CLASS =
  */
 const GRID_PINNED_START_CLASS =
   "[&_[role=presentation]:has(>[data-pinned=start])]:sticky! [&_[role=presentation]:has(>[data-pinned=start])]:z-10! [&_[role=presentation]:has(>[data-slot=table-header],>[data-slot=table-body])]:overflow-clip!";
+
+/**
+ * The tree cell's label grows to fit its content, so a long name with chips
+ * would run into the next column. Hold it to the cell and let the name truncate.
+ */
+const GRID_NAME_CLASS =
+  "[&_[data-slot=data-grid-tree-cell]>span:last-child]:min-w-0 [&_[data-slot=data-grid-tree-cell]>span:last-child]:grow";
+
+/** Columns whose first sort is A to Z; figures start with the highest. */
+const TEXT_COLUMNS = new Set<UsageSortColumn>(["key", "provider"]);
 
 /** Breakdown state that lives in the URL. Defaults are kept out of the query string. */
 const breakdownParsers = {
@@ -118,6 +138,8 @@ type SetBreakdown = ReturnType<
 interface UsageBreakdownContentProps extends UsageBreakdownProps {
   state: BreakdownState;
   setBreakdown: SetBreakdown;
+  /** Opens a model's profile drawer. */
+  onOpenProfile: (model: string) => void;
 }
 
 const DEFAULT_BREAKDOWN_STATE: BreakdownState = {
@@ -131,6 +153,7 @@ const DEFAULT_BREAKDOWN_STATE: BreakdownState = {
 };
 
 const ignoreBreakdownChange: SetBreakdown = async () => new URLSearchParams();
+const ignoreProfile = () => {};
 
 function isSortColumn(column: unknown): column is UsageSortColumn {
   return USAGE_SORT_COLUMNS.includes(column as UsageSortColumn);
@@ -156,20 +179,6 @@ function CostValue({ cost }: Readonly<{ cost: Cost }>) {
       formatOptions={CURRENCY_FORMAT_OPTIONS}
       locale="en-SG"
       value={cost}
-    />
-  );
-}
-
-function ProviderLogo({ provider }: Readonly<{ provider: string }>) {
-  return (
-    <Image
-      alt=""
-      aria-hidden
-      className="size-6 shrink-0 opacity-80 dark:invert"
-      height={24}
-      src={providerLogoUrl(provider)}
-      unoptimized
-      width={24}
     />
   );
 }
@@ -213,11 +222,18 @@ function RowVisual({
   row: UsageBreakdownRow;
   viewId: string;
 }>) {
-  if (viewId === "provider") {
-    return <ProviderLogo provider={row.key} />;
+  if (viewId === "agent") {
+    return null;
   }
 
-  return null;
+  const providers = viewId === "provider" ? [row.key] : rowProviders(row);
+  return (
+    <span className="flex shrink-0 items-center gap-1">
+      {providers.map((provider) => (
+        <ProviderLogo key={provider} provider={provider} />
+      ))}
+    </span>
+  );
 }
 
 function OpenWeightsChip({
@@ -229,22 +245,30 @@ function OpenWeightsChip({
 
   return (
     <Chip className="shrink-0" size="sm" variant="soft">
-      Open Weights
+      Open<span className="sr-only"> Weights</span>
     </Chip>
   );
 }
 
 function getColumns({
   names,
+  onOpenProfile,
   openWeightModelIds,
   view,
 }: {
   names: BreakdownNames;
+  onOpenProfile: (model: string) => void;
   openWeightModelIds: ReadonlySet<string>;
   view: BreakdownView;
 }): DataGridColumn<UsageBreakdownRow>[] {
   const { id: viewId, label: viewLabel } = view;
   const { providerDisplayNames } = names;
+  // Provider splits share their model's key, so they are named by provider.
+  const splits = new Set(view.rows.flatMap((row) => row.providerRows ?? []));
+  const providersOf = (row: UsageBreakdownRow) =>
+    rowProviders(row)
+      .map((provider) => providerDisplayNames[provider] ?? provider)
+      .join(", ");
   const columns: DataGridColumn<UsageBreakdownRow>[] = [
     {
       id: "key",
@@ -253,14 +277,25 @@ function getColumns({
       isRowHeader: true,
       allowsSorting: true,
       cell: (row) => (
-        <span className="inline-flex w-full min-w-0 items-center gap-2 overflow-hidden pe-8 sm:pe-0">
+        <span className="flex w-full min-w-0 items-center gap-2 overflow-hidden">
           <RowVisual row={row} viewId={viewId} />
           <span
             className="truncate font-medium"
-            title={viewId === "model" ? row.key : undefined}
+            // The name too, since a long one is cut short.
+            title={
+              viewId === "model"
+                ? `${rowDisplayName(row, viewId, names)} (${row.key})`
+                : undefined
+            }
           >
-            {rowDisplayName(row, viewId, names)}
+            {splits.has(row)
+              ? providersOf(row)
+              : rowDisplayName(row, viewId, names)}
           </span>
+          {/* The logo is decorative, so say what it shows. */}
+          {viewId === "model" && !splits.has(row) ? (
+            <span className="sr-only">{providersOf(row)}</span>
+          ) : null}
           <FreeModelChip cost={row.cost} viewId={viewId} />
           <OpenWeightsChip
             isOpenWeights={
@@ -269,8 +304,9 @@ function getColumns({
           />
         </span>
       ),
-      // Room for a name plus both the Free and Open Weights chips.
-      minWidth: 320,
+      // Names are the longest text, so they get the spare width first.
+      width: "3fr",
+      minWidth: 260,
       pinned: "start",
     },
     ...(viewId === "provider"
@@ -288,7 +324,7 @@ function getColumns({
               />
             ),
             cellClassName: "text-muted",
-            minWidth: 160,
+            minWidth: 140,
           } satisfies DataGridColumn<UsageBreakdownRow>,
         ]),
     {
@@ -296,15 +332,15 @@ function getColumns({
       header: "Last 90 days",
       align: "end",
       // A sparkline reads fine at this size; spare width goes to the text columns.
-      width: 110,
-      minWidth: 110,
+      width: 116,
+      minWidth: 116,
       cell: (row) =>
         row.sparkline.some((value) => value > 0) ? (
           <AreaChart
             aria-hidden
             className="w-full"
             data={row.sparkline.map((value) => ({ value }))}
-            height={32}
+            height={24}
             margin={{ bottom: 0, left: 0, right: 0, top: 2 }}
           >
             <AreaChart.Area
@@ -335,7 +371,7 @@ function getColumns({
         />
       ),
       cellClassName: "justify-end tabular-nums",
-      minWidth: 115,
+      minWidth: 90,
     },
     {
       id: "cost",
@@ -344,8 +380,7 @@ function getColumns({
       allowsSorting: true,
       cell: (row) => <CostValue cost={row.cost} />,
       cellClassName: "justify-end tabular-nums",
-      minWidth: 150,
-      pinned: "end",
+      minWidth: 125,
     },
     {
       id: "costPerMillionTokens",
@@ -354,7 +389,7 @@ function getColumns({
       allowsSorting: true,
       cell: (row) => <CostValue cost={row.costPerMillionTokens} />,
       cellClassName: "justify-end text-muted tabular-nums",
-      minWidth: 135,
+      minWidth: 115,
     },
     {
       id: "messages",
@@ -363,8 +398,27 @@ function getColumns({
       allowsSorting: true,
       cell: (row) => <NumberValue locale="en-SG" value={row.messages} />,
       cellClassName: "justify-end tabular-nums",
-      minWidth: 105,
+      minWidth: 100,
     },
+    ...(viewId === "model"
+      ? [
+          {
+            id: "profile",
+            header: "Profile",
+            align: "end",
+            // A split has no profile of its own; its model's row has it.
+            cell: (row) =>
+              splits.has(row) ? null : (
+                <UsageModelProfileButton
+                  label={rowDisplayName(row, viewId, names)}
+                  onPress={() => onOpenProfile(row.key)}
+                />
+              ),
+            cellClassName: "justify-end",
+            minWidth: 90,
+          } satisfies DataGridColumn<UsageBreakdownRow>,
+        ]
+      : []),
   ];
 
   return columns;
@@ -463,7 +517,7 @@ function BreakdownToolbar({
   showOpenWeights: boolean;
 }>) {
   return (
-    <div className="flex flex-wrap items-center gap-4">
+    <div className="flex flex-wrap items-center gap-2 md:gap-4">
       <SearchField
         aria-label="Search breakdown rows"
         className="w-full sm:w-80"
@@ -539,6 +593,24 @@ function BreakdownToolbar({
   );
 }
 
+/** Announced as filters change. Rendered once per layout, one of them hidden. */
+function RowCount({
+  className,
+  count,
+}: Readonly<{ className?: string; count: number }>) {
+  return (
+    <span
+      className={cn(
+        "shrink-0 whitespace-nowrap text-muted text-sm tabular-nums",
+        className,
+      )}
+      role="status"
+    >
+      {count} {count === 1 ? "row" : "rows"}
+    </span>
+  );
+}
+
 function getTableScrollContainer(root: HTMLElement | null) {
   return (
     root?.querySelector<HTMLElement>(
@@ -564,6 +636,7 @@ function UsageBreakdownContent({
     dir,
   },
   setBreakdown,
+  onOpenProfile,
 }: Readonly<UsageBreakdownContentProps>) {
   const freeFilter = isFreeOnly ? "free" : "all";
   const sortDescriptor = useMemo<DataGridSortDescriptor>(
@@ -574,7 +647,11 @@ function UsageBreakdownContent({
     [sort, dir],
   );
   const [visibleColumns, setVisibleColumns] = useState<DataGridSelection>(
-    new Set(HIDEABLE_COLUMNS.map((column) => column.id)),
+    new Set(
+      HIDEABLE_COLUMNS.map((column) => column.id).filter(
+        (id) => !HIDDEN_BY_DEFAULT.has(id),
+      ),
+    ),
   );
   const gridRef = useRef<HTMLDivElement>(null);
   const names = useMemo<BreakdownNames>(
@@ -600,9 +677,14 @@ function UsageBreakdownContent({
     if (!isSortColumn(descriptor.column)) {
       return;
     }
+    // The grid always starts a new column ascending, which for figures puts the
+    // smallest and unpriced rows first.
+    const isNewFigure =
+      descriptor.column !== sort && !TEXT_COLUMNS.has(descriptor.column);
     setBreakdown({
       sort: descriptor.column,
-      dir: descriptor.direction === "ascending" ? "asc" : "desc",
+      dir:
+        descriptor.direction === "ascending" && !isNewFigure ? "asc" : "desc",
     });
   };
 
@@ -696,15 +778,22 @@ function UsageBreakdownContent({
     () =>
       getColumns({
         names,
+        onOpenProfile,
         openWeightModelIds: openWeightModelIdSet,
         view: active,
       }).filter(
         (column) =>
           column.id === "key" ||
+          column.id === "profile" ||
           shownColumns === "all" ||
           shownColumns.has(column.id),
       ),
-    [active, names, openWeightModelIdSet, shownColumns],
+    [active, names, onOpenProfile, openWeightModelIdSet, shownColumns],
+  );
+
+  const gridMinWidth = columns.reduce(
+    (sum, { minWidth }) => sum + Number(minWidth ?? 0),
+    0,
   );
 
   const columnOptions =
@@ -732,7 +821,7 @@ function UsageBreakdownContent({
           options={views.map(({ id, label }) => ({ value: id, label }))}
           value={active.id}
         />
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <ColumnsMenu
             columnOptions={columnOptions}
             lockedColumn={sort}
@@ -758,12 +847,7 @@ function UsageBreakdownContent({
           search={search}
           showOpenWeights={active.id === "model"}
         />
-        <span
-          className="shrink-0 whitespace-nowrap text-muted text-sm tabular-nums"
-          role="status"
-        >
-          {sortedRows.length} {sortedRows.length === 1 ? "row" : "rows"}
-        </span>
+        <RowCount className="hidden lg:inline" count={sortedRows.length} />
       </div>
       {hasActiveFilters && (
         <div className="flex flex-wrap items-center gap-2">
@@ -800,23 +884,33 @@ function UsageBreakdownContent({
           </Button>
         </div>
       )}
-      {/* Phones get a card list; the grid needs ~760px before it scrolls. */}
-      <div className="flex flex-col gap-4 md:hidden">
-        <UsageSortControl
-          dir={dir}
-          onChange={(nextSort, nextDir) =>
-            setBreakdown({ sort: nextSort, dir: nextDir })
-          }
-          sort={sort}
-        />
+      {/* Two-line rows until the grid's columns fit without scrolling. */}
+      <div className="flex flex-col gap-4 lg:hidden">
+        <div className="flex items-center justify-between gap-2">
+          <UsageSortControl
+            dir={dir}
+            onChange={(nextSort, nextDir) =>
+              setBreakdown({ sort: nextSort, dir: nextDir })
+            }
+            sort={sort}
+          />
+          <RowCount count={sortedRows.length} />
+        </div>
         <UsageBreakdownList
           names={names}
+          onOpenProfile={onOpenProfile}
           openWeightModelIds={openWeightModelIdSet}
           rows={sortedRows}
           viewId={active.id}
         />
       </div>
-      <div className="hidden md:block" ref={gridRef}>
+      <div
+        className="hidden lg:block"
+        ref={gridRef}
+        // Exactly as wide as the shown columns need, so the grid scrolls to
+        // reach the last one and no further.
+        style={{ "--grid-min": `${gridMinWidth}px` } as CSSProperties}
+      >
         <DataGrid
           allowsColumnResize
           virtualized
@@ -824,10 +918,11 @@ function UsageBreakdownContent({
           className={cn(
             GRID_SCROLL_CLASS,
             GRID_PINNED_START_CLASS,
-            "[&_.table__cell]:overflow-hidden [&_.table__cell]:whitespace-nowrap [&_.table__cell]:py-2 [&_.table__cell]:text-sm [&_.table__column]:py-2 [&_.table__column]:text-xs",
+            GRID_NAME_CLASS,
+            "[&_.table__cell]:overflow-hidden [&_.table__cell]:whitespace-nowrap [&_.table__cell]:py-1 [&_.table__cell]:text-sm [&_.table__column]:py-2 [&_.table__column]:text-xs",
           )}
           columns={columns}
-          contentClassName="min-w-[760px] md:min-w-[1000px]"
+          contentClassName="min-w-(--grid-min)"
           data={sortedRows}
           getChildren={(row) => row.providerRows}
           // Provider splits share their model's key, so the provider tells them apart.
@@ -854,7 +949,7 @@ function UsageBreakdownContent({
 /**
  * The Explorer: one dataset at a time, toggled with a segmented control. Rows
  * can be searched, filtered by provider, and sorted; column visibility is
- * user-toggleable. Phones get a card list
+ * user-toggleable. Phones and tablets get two-line rows
  * instead of the grid.
  */
 export function UsageBreakdown(props: Readonly<UsageBreakdownProps>) {
@@ -863,10 +958,16 @@ export function UsageBreakdown(props: Readonly<UsageBreakdownProps>) {
   const [state, setBreakdown] = useQueryStates(breakdownParsers, {
     history: "replace",
   });
+  // Read by the page-level drawer, so a profile is also linkable.
+  const [, setModel] = useQueryState(
+    "model",
+    usageParsers.model.withOptions({ history: "replace" }),
+  );
 
   return (
     <UsageBreakdownContent
       {...props}
+      onOpenProfile={setModel}
       setBreakdown={setBreakdown}
       state={state}
     />
@@ -881,6 +982,7 @@ export function UsageBreakdownFallback(props: Readonly<UsageBreakdownProps>) {
   return (
     <UsageBreakdownContent
       {...props}
+      onOpenProfile={ignoreProfile}
       setBreakdown={ignoreBreakdownChange}
       state={DEFAULT_BREAKDOWN_STATE}
     />

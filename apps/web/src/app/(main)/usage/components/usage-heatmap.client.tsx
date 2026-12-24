@@ -4,6 +4,7 @@ import { cn } from "@heroui/react";
 import {
   INTENSITY_CLASSES,
   INTENSITY_LABELS,
+  TOP_LEVEL_CLASS,
 } from "@workspace/usage/heatmap-intensity";
 import type { HeatmapLayout } from "@workspace/usage/heatmap-layout";
 import type { BestDay } from "@workspace/usage/types";
@@ -89,7 +90,11 @@ function UsageHeatmapView({
           <li className="flex items-center gap-2" key={className}>
             <span
               aria-hidden="true"
-              className={cn("size-3 rounded-sm", className)}
+              className={cn(
+                "size-3 rounded-sm",
+                className,
+                level === 4 && TOP_LEVEL_CLASS,
+              )}
             />
             {INTENSITY_LABELS[level]}
           </li>
@@ -101,6 +106,7 @@ function UsageHeatmapView({
               className={cn(
                 "grid size-3 place-items-center rounded-sm",
                 INTENSITY_CLASSES[4],
+                TOP_LEVEL_CLASS,
               )}
             >
               <span className="size-1 rounded-full bg-background" />

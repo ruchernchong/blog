@@ -34,17 +34,11 @@ const contributions = [
 ];
 const bestDay = { date: "2025-03-12", cost: 1, tokens: 3 * BILLION };
 
-const highUsageDays = [
-  bestDay,
-  { date: "2025-03-05", cost: 1, tokens: BILLION },
-];
-
 const renderHeatmap = (searchParams = "?year=2025") =>
   render(
     <UsageHeatmap
       bestDay={bestDay}
       contributions={contributions}
-      highUsageDays={highUsageDays}
       modelDisplayNames={{}}
     />,
     { wrapper: withNuqsTestingAdapter({ searchParams }) },
@@ -61,7 +55,7 @@ describe("UsageHeatmap", () => {
         }),
       )
       .toBeInTheDocument();
-    const legend = screen.getByRole("list").first();
+    const legend = screen.getByRole("list");
     for (const label of ["None", "<100M", "100M+", "300M+", "1B+"]) {
       await expect.element(legend.getByText(label)).toBeInTheDocument();
     }
@@ -85,16 +79,16 @@ describe("UsageHeatmap", () => {
     expect(new Set(colours).size).toBe(5);
   });
 
-  it("should list every 1B+ day with its tokens, whatever the year", async () => {
-    const screen = await renderHeatmap("?year=2024");
-    const days = screen.getByRole("list", { name: "Days at 1B+ tokens" });
+  it("should outline 1B+ days and no others", async () => {
+    const screen = await renderHeatmap();
+    const outlined = screen
+      .getByRole("group", { name: /Active days in 2025/ })
+      .getByRole("button")
+      .elements()
+      .filter((day) => getComputedStyle(day).boxShadow !== "none")
+      .map((day) => (day as HTMLElement).dataset.date);
 
-    expect(
-      days
-        .getByRole("listitem")
-        .elements()
-        .map((day) => day.textContent),
-    ).toEqual(["12 Mar 20253B", "5 Mar 20251B"]);
+    expect(outlined).toEqual(["2025-03-05", "2025-03-12"]);
   });
 
   it("should leave the busiest day out of other years", async () => {
@@ -154,7 +148,6 @@ describe("UsageHeatmap", () => {
         clientY: top + height / 2,
       }),
     );
-    // Only the caption joins a day's figures; its date is in the 1B+ list too.
     await expect.element(screen.getByText(/3B tokens · /)).toBeInTheDocument();
     await expect
       .element(screen.getByText(/select for details/))

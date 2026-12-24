@@ -13,18 +13,25 @@ export interface UsageShare {
  * Labelled bars for parts of a whole. One hue throughout: the label names the
  * part and the length gives its size, so colour has nothing left to say.
  */
-export function UsageShareList({ shares }: Readonly<{ shares: UsageShare[] }>) {
+export function UsageShareList({
+  label,
+  shares,
+}: Readonly<{
+  /** Names the list for assistive tech. */
+  label: string;
+  shares: UsageShare[];
+}>) {
   return (
-    <ul className="flex flex-col gap-4">
+    <ul aria-label={label} className="flex flex-col gap-2">
       {shares.map(({ key, label, value, share }) => (
-        <li className="flex flex-col gap-2 text-sm" key={key}>
+        <li className="flex flex-col text-sm" key={key}>
           <div className="flex items-baseline justify-between gap-4">
             <span>{label}</span>
             <span className="text-muted tabular-nums">
               {value} ({formatShare(share)})
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-default">
+          <div className="h-1.5 overflow-hidden rounded-full bg-default">
             <div
               className="h-full bg-[var(--chart-3)]"
               style={{ width: `${share * 100}%` }}

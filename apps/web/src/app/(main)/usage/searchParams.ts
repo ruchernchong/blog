@@ -19,11 +19,6 @@ export const USAGE_STACK_RANGES = ["3m", "6m", "all"] as const;
 
 export type UsageStackRange = (typeof USAGE_STACK_RANGES)[number];
 
-/** Detail sections, in tab order; the first is the default. */
-export const USAGE_TABS = ["stack", "cost", "cache", "explorer"] as const;
-
-export type UsageTab = (typeof USAGE_TABS)[number];
-
 export const USAGE_SORT_COLUMNS = [
   "key",
   "provider",
@@ -45,8 +40,6 @@ export const usageParsers = {
   year: parseAsString.withDefault(String(new Date().getFullYear())),
   /** "This period" window length in days. */
   period: parseAsNumberLiteral(PERIOD_LENGTHS).withDefault(30),
-  /** Open detail tab; absent until a visitor picks one. */
-  tab: parseAsStringLiteral(USAGE_TABS),
   /** Whether the stack-shift chart splits by model or by agent. */
   stack: parseAsStringLiteral(USAGE_STACK_VIEWS).withDefault("model"),
   /** Recent weeks by default: all time is too much to read at a glance. */

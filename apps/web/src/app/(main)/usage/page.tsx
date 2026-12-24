@@ -1,4 +1,3 @@
-import { buildUsageNarrativeParts } from "@workspace/usage/narrative";
 import type { UsageProfile } from "@workspace/usage/types";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
@@ -15,15 +14,12 @@ import {
   UsageBreakdown,
   UsageBreakdownFallback,
 } from "./components/usage-breakdown";
-import { UsageCacheEffort } from "./components/usage-cache-effort";
-import {
-  UsageDetails,
-  UsageDetailsFallback,
-} from "./components/usage-details.client";
+import { UsageCache } from "./components/usage-cache";
+import { UsageEffortLevels } from "./components/usage-effort-levels";
 import { UsageHeatmap } from "./components/usage-heatmap";
 import { UsageHero } from "./components/usage-hero";
+import { UsageHighDays } from "./components/usage-high-days";
 import { UsageLastUpdated } from "./components/usage-last-updated";
-import { UsageModelCosts } from "./components/usage-model-costs";
 import { UsageModelDrawer } from "./components/usage-model-drawer";
 import { UsagePeriod } from "./components/usage-period";
 import { UsageStackShift } from "./components/usage-stack-shift";
@@ -67,15 +63,6 @@ export default async function UsagePage() {
       getOpenWeightModelIds(getUsageModelIds(profile)),
     ]);
 
-  const narrative = buildUsageNarrativeParts({
-    summary: profile.summary,
-    topModel: profile.summary.favouriteModel
-      ? (modelDisplayNames[profile.summary.favouriteModel] ??
-        profile.summary.favouriteModel)
-      : null,
-    topAgent: profile.byAgent[0]?.key ?? null,
-  });
-
   const breakdownProps = {
     providerDisplayNames,
     modelDisplayNames,
@@ -83,64 +70,56 @@ export default async function UsagePage() {
     title: "Explorer",
     views: getBreakdownViews(profile),
   };
-  const sections = {
-    stack: (
-      <UsageStackShift
-        modelDisplayNames={modelDisplayNames}
-        weeklyShare={profile.weeklyShare}
-      />
-    ),
-    cost: (
-      <UsageModelCosts
-        byModel={profile.byModel}
-        modelDisplayNames={modelDisplayNames}
-      />
-    ),
-    cache: (
-      <UsageCacheEffort
-        cacheSavings={profile.cacheSavings}
-        effort={profile.effort}
-        tokenMix={profile.tokenMix}
-      />
-    ),
-    explorer: (
-      <Suspense fallback={<UsageBreakdownFallback {...breakdownProps} />}>
-        <UsageBreakdown {...breakdownProps} />
-      </Suspense>
-    ),
-  };
-
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-12">
+    // Each view that reads the URL (nuqs, so useSearchParams) sits inside a
+    // Suspense boundary, as Cache Components needs. Its fallback is the view's
+    // default state, so everything is in the prerendered HTML.
+    <div className="flex w-full flex-col gap-8">
       <UsageHero
         lastUpdated={
           profile.lastUpdated ? (
             <UsageLastUpdated date={profile.lastUpdated} />
           ) : null
         }
-        narrative={narrative}
         summary={profile.summary}
       />
 
-      {/* The heatmap, period and detail sections read URL
-          state via nuqs, which uses useSearchParams; under Cache Components
-          that must sit inside a Suspense boundary. Each boundary's fallback
-          is the section's default view, so it is in the prerendered HTML. */}
+      {/* The Explorer leads; the rest is arranged so more fits on a screen. */}
+      <div className="grid gap-8 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          <Suspense fallback={<UsageBreakdownFallback {...breakdownProps} />}>
+            <UsageBreakdown {...breakdownProps} />
+          </Suspense>
+        </div>
+        <div className="grid min-w-0 content-start gap-8 md:grid-cols-2 xl:grid-cols-1">
+          <UsagePeriod
+            comparisons={profile.periods}
+            modelDisplayNames={modelDisplayNames}
+          />
+          <UsageHighDays days={profile.summary.highUsageDays} />
+          <UsageCache
+            cacheSavings={profile.cacheSavings}
+            className="md:col-span-2 xl:col-span-1"
+            tokenMix={profile.tokenMix}
+          />
+        </div>
+      </div>
+
       <UsageHeatmap
         bestDay={profile.summary.bestDay}
         contributions={profile.contributions}
-        highUsageDays={profile.summary.highUsageDays}
         modelDisplayNames={modelDisplayNames}
       />
 
-      <UsagePeriod
-        comparisons={profile.periods}
-        modelDisplayNames={modelDisplayNames}
-      />
-
-      <Suspense fallback={<UsageDetailsFallback sections={sections} />}>
-        <UsageDetails sections={sections} />
-      </Suspense>
+      <div className="grid gap-8 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          <UsageStackShift
+            modelDisplayNames={modelDisplayNames}
+            weeklyShare={profile.weeklyShare}
+          />
+        </div>
+        {profile.effort ? <UsageEffortLevels effort={profile.effort} /> : null}
+      </div>
 
       <Suspense>
         <UsageModelDrawer

@@ -8,23 +8,27 @@ import {
 } from "@workspace/usage/format";
 import type { UsageBreakdownRow } from "@workspace/usage/types";
 import { useState } from "react";
+import { ProviderLogo } from "./provider-logo";
 import {
   type BreakdownNames,
   rowDisplayName,
   rowProviders,
 } from "./usage-breakdown-rows";
+import { UsageModelProfileButton } from "./usage-model-profile-button";
 
 interface UsageBreakdownListProps {
   rows: UsageBreakdownRow[];
   viewId: string;
   names: BreakdownNames;
+  /** Opens a model's profile drawer. */
+  onOpenProfile: (model: string) => void;
   openWeightModelIds?: ReadonlySet<string>;
   /** Rows shown before "Show all". */
   limit?: number;
 }
 
 /**
- * Phone layout for the Explorer: one compact card per row instead of a wide
+ * Layout for the Explorer below `lg`: two lines a row instead of a wide
  * grid that would scroll sideways. Same filtered, sorted rows as the grid,
  * capped so the list does not become most of the page.
  */
@@ -32,6 +36,7 @@ export function UsageBreakdownList({
   rows,
   viewId,
   names,
+  onOpenProfile,
   openWeightModelIds,
   limit = 10,
 }: Readonly<UsageBreakdownListProps>) {
@@ -55,40 +60,56 @@ export function UsageBreakdownList({
             .join(", ");
 
           return (
-            <li className="flex flex-col gap-2 py-4" key={row.key}>
-              <div className="flex flex-col">
-                <span className="flex items-center gap-2">
-                  <span className="font-medium">{name}</span>
-                  {viewId === "model" && openWeightModelIds?.has(row.key) ? (
-                    <Chip size="sm" variant="soft">
-                      Open Weights
-                    </Chip>
+            <li className="flex flex-col gap-2 py-2" key={row.key}>
+              <div className="flex items-center gap-2">
+                {viewId === "agent" ? null : (
+                  <ProviderLogo
+                    provider={
+                      viewId === "provider" ? row.key : rowProviders(row)[0]
+                    }
+                  />
+                )}
+                <div className="flex min-w-0 grow flex-col">
+                  <span className="flex items-center gap-2">
+                    <span className="truncate font-medium text-sm">{name}</span>
+                    {viewId === "model" && openWeightModelIds?.has(row.key) ? (
+                      <Chip className="shrink-0" size="sm" variant="soft">
+                        Open Weights
+                      </Chip>
+                    ) : null}
+                  </span>
+                  {viewId !== "provider" && providers ? (
+                    <span
+                      className={
+                        // Models show their provider's logo instead.
+                        viewId === "model"
+                          ? "sr-only"
+                          : "truncate text-muted text-xs"
+                      }
+                    >
+                      {providers}
+                    </span>
                   ) : null}
-                </span>
-                {viewId !== "provider" && providers ? (
-                  <span className="text-muted text-xs">{providers}</span>
+                  <span className="truncate text-muted text-xs tabular-nums">
+                    {formatCost(row.costPerMillionTokens)} / 1M ·{" "}
+                    {formatNumber(row.messages)} messages
+                  </span>
+                </div>
+                <div className="flex shrink-0 flex-col text-right tabular-nums">
+                  <span className="font-medium text-sm">
+                    {formatTokens(row.tokens)}
+                  </span>
+                  <span className="text-muted text-xs">
+                    {formatCost(row.cost)}
+                  </span>
+                </div>
+                {viewId === "model" ? (
+                  <UsageModelProfileButton
+                    label={name}
+                    onPress={() => onOpenProfile(row.key)}
+                  />
                 ) : null}
               </div>
-              <dl className="grid grid-cols-2 gap-2 text-sm">
-                <div className="flex justify-between gap-2">
-                  <dt className="text-muted">Tokens</dt>
-                  <dd className="tabular-nums">{formatTokens(row.tokens)}</dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-muted">API eq.</dt>
-                  <dd className="tabular-nums">{formatCost(row.cost)}</dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-muted">$ / 1M</dt>
-                  <dd className="tabular-nums">
-                    {formatCost(row.costPerMillionTokens)}
-                  </dd>
-                </div>
-                <div className="flex justify-between gap-2">
-                  <dt className="text-muted">Messages</dt>
-                  <dd className="tabular-nums">{formatNumber(row.messages)}</dd>
-                </div>
-              </dl>
               {row.providerRows ? (
                 <ul className="flex flex-col gap-2 border-border border-s ps-4 text-xs">
                   {row.providerRows.map((providerRow) => (

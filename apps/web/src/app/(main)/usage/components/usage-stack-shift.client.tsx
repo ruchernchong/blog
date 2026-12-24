@@ -43,7 +43,7 @@ function UsageStackShiftView({
   const active = views[view][range];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <UsageToggle<UsageStackView>
           label="Split by"

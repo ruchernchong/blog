@@ -11,8 +11,8 @@ interface UsageSectionProps {
 }
 
 /**
- * Unboxed page section for the editorial half of `/usage`: a heading and an
- * optional one-line description over full-width content. Sections are
+ * Unboxed page section for `/usage`: a compact heading and an optional
+ * one-line description over its content. Sections are
  * separated by whitespace rather than card borders.
  */
 export function UsageSection({
@@ -27,19 +27,14 @@ export function UsageSection({
   return (
     <section
       aria-labelledby={headingId}
-      className={cn("flex scroll-mt-24 flex-col gap-6", className)}
+      className={cn("flex min-w-0 scroll-mt-24 flex-col gap-4", className)}
       id={id}
     >
-      <div className="flex flex-col gap-2">
-        <h2
-          className="font-semibold text-2xl tracking-tight sm:text-3xl"
-          id={headingId}
-        >
+      <div className="flex flex-col">
+        <h2 className="font-semibold text-xl tracking-tight" id={headingId}>
           {title}
         </h2>
-        {description && (
-          <p className="max-w-2xl text-muted leading-relaxed">{description}</p>
-        )}
+        {description && <p className="text-muted text-sm">{description}</p>}
       </div>
       {children}
     </section>

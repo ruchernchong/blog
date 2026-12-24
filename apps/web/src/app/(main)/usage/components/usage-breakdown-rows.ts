@@ -2,7 +2,7 @@ import type { Cost, UsageBreakdownRow } from "@workspace/usage/types";
 
 /**
  * Pure row logic for the usage Explorer, shared by the desktop DataGrid and
- * the phone card list. Kept free of UI imports so it is unit-testable.
+ * the two-line rows below `lg`. Kept free of UI imports so it is unit-testable.
  */
 
 /** Structurally compatible with the DataGrid's sort descriptor. */

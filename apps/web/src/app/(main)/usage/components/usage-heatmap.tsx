@@ -12,7 +12,6 @@ import {
   UsageHeatmapClient,
   UsageHeatmapFallback,
 } from "./usage-heatmap.client";
-import { UsageHighDays } from "./usage-high-days";
 import { UsageSection } from "./usage-section";
 
 interface UsageHeatmapProps {
@@ -20,8 +19,6 @@ interface UsageHeatmapProps {
   bestDay: BestDay | null;
   className?: string;
   contributions: DayContribution[];
-  /** All-time days that reached 1B, biggest first. */
-  highUsageDays: BestDay[];
   /** Registry slug → display name, for the per-day model rows. */
   modelDisplayNames: Record<string, string>;
 }
@@ -71,7 +68,6 @@ export function UsageHeatmap({
   bestDay,
   className,
   contributions,
-  highUsageDays,
   modelDisplayNames,
 }: Readonly<UsageHeatmapProps>) {
   const byYear = new Map<string, DayContribution[]>();
@@ -118,7 +114,6 @@ export function UsageHeatmap({
           />
         </Suspense>
       )}
-      <UsageHighDays days={highUsageDays} />
     </UsageSection>
   );
 }

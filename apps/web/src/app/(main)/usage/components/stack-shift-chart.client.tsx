@@ -113,7 +113,7 @@ export function StackShiftChartClient({
     );
 
   return (
-    <AreaChart data={rows} height={320}>
+    <AreaChart data={rows} height={280}>
       <AreaChart.Grid vertical={false} />
       <AreaChart.XAxis
         dataKey="week"

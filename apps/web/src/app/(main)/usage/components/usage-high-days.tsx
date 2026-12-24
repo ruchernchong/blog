@@ -1,6 +1,7 @@
 import { formatTokens } from "@workspace/usage/format";
 import { type BestDay, HIGH_USAGE_TOKENS } from "@workspace/usage/types";
 import { format, parseISO } from "date-fns";
+import { UsageSection } from "./usage-section";
 
 interface UsageHighDaysProps {
   /** Biggest first, across every year. */
@@ -15,11 +16,10 @@ export function UsageHighDays({ days }: Readonly<UsageHighDaysProps>) {
 
   const title = `Days at ${formatTokens(HIGH_USAGE_TOKENS)}+ tokens`;
   return (
-    <div className="flex flex-col gap-4">
-      <h3 className="font-semibold text-xl">{title}</h3>
+    <UsageSection id="high-days" title={title}>
       <ol
         aria-label={title}
-        className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm md:grid-cols-3 lg:grid-cols-4 lg:gap-x-12"
+        className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm"
       >
         {days.map(({ date, tokens }) => (
           <li className="flex justify-between gap-2" key={date}>
@@ -32,6 +32,6 @@ export function UsageHighDays({ days }: Readonly<UsageHighDaysProps>) {
           </li>
         ))}
       </ol>
-    </div>
+    </UsageSection>
   );
 }

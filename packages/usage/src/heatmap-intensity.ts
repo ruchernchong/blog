@@ -21,6 +21,12 @@ export const INTENSITY_CLASSES = [
   "bg-[var(--chart-1)]",
 ] as const;
 
+/**
+ * Outline for the top level. Its colour is one step from the level below, so on
+ * its own a 1B+ day is easy to miss.
+ */
+export const TOP_LEVEL_CLASS = "ring-2 ring-foreground";
+
 /** Fewest tokens a day needs for levels 1 to 4. */
 const INTENSITY_FLOORS = [1, 100_000_000, 300_000_000, HIGH_USAGE_TOKENS];
 

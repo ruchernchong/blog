@@ -26,15 +26,5 @@ export function UsageTokenMix({ tokenMix }: Readonly<UsageTokenMixProps>) {
       share: tokenMix[key] / total,
     }));
 
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <h3 className="font-semibold text-xl">Token mix</h3>
-        <p className="text-muted text-sm">
-          All {formatTokens(total)} tokens by category.
-        </p>
-      </div>
-      <UsageShareList shares={shares} />
-    </div>
-  );
+  return <UsageShareList label="Tokens by category" shares={shares} />;
 }

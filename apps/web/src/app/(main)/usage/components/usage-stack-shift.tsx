@@ -51,7 +51,7 @@ export function UsageStackShift({
 
   return (
     <UsageSection
-      description="Each week's tokens split by model or agent, as a share of that week. Gaps are weeks with no usage."
+      description="Each week's tokens by share. Gaps are weeks with no usage."
       id="stack"
       title="How my stack shifted"
     >

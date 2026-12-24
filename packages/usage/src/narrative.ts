@@ -37,11 +37,11 @@ export interface UsageNarrativePart {
 }
 
 /**
- * The hero summary sentence as parts, so the page can set the key figures and
+ * The summary sentence on the Open Graph image as parts, so it can set the key figures and
  * names in an accent colour, e.g. "**4.2B tokens** across **212 active days**,
  * mostly **Claude Opus 4.1** via **Claude Code**. Current streak: **14 days**."
  *
- * Deterministic and template-driven so the page reads the same on every render
+ * Deterministic and template-driven so the image reads the same on every render
  * for the same data. Returns null when there is no usage to describe.
  */
 export function buildUsageNarrativeParts({
@@ -88,7 +88,7 @@ export function buildUsageNarrativeParts({
 }
 
 /**
- * The hero summary sentence as plain text, e.g. "4.2B tokens across 212 active
+ * The summary sentence as plain text, e.g. "4.2B tokens across 212 active
  * days, mostly Claude Opus 4.1 via Claude Code. Current streak: 14 days."
  * Returns null when there is no usage to describe.
  */

@@ -13,7 +13,10 @@ import {
   formatNumber,
   formatTokens,
 } from "@workspace/usage/format";
-import { INTENSITY_CLASSES } from "@workspace/usage/heatmap-intensity";
+import {
+  INTENSITY_CLASSES,
+  TOP_LEVEL_CLASS,
+} from "@workspace/usage/heatmap-intensity";
 import type {
   HeatmapCell,
   HeatmapLayout,
@@ -288,8 +291,9 @@ function Cell({
   }
 
   const isToday = day.date === today;
-  const todayRing =
-    isToday && "ring-2 ring-primary/70 ring-offset-1 ring-offset-background";
+  // Dashed, so it is not mistaken for the solid outline of a 1B+ day.
+  const todayOutline =
+    isToday && "outline-2 outline-dashed outline-muted outline-offset-1";
 
   // Idle and future days have no breakdown to open. Keep the base swatch so the
   // year grid stays complete, and fade the future so it does not read as idle.
@@ -300,7 +304,7 @@ function Cell({
           "aspect-square w-full rounded-sm",
           INTENSITY_CLASSES[0],
           today && day.date > today && "opacity-40",
-          todayRing,
+          todayOutline,
         )}
         data-date={day.date}
       />
@@ -324,9 +328,10 @@ function Cell({
         onPointerEnter={() => onPreview(day)}
         onPointerLeave={() => onPreview(null)}
         className={cn(
-          "grid aspect-square w-full cursor-pointer place-items-center rounded-sm transition duration-150 ease-out hover:scale-125 hover:ring-2 hover:ring-accent/60 hover:ring-offset-1 hover:ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "grid aspect-square w-full cursor-pointer place-items-center rounded-sm transition duration-150 ease-out hover:scale-125 hover:ring-2 hover:ring-accent/60 hover:ring-offset-1 hover:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           INTENSITY_CLASSES[day.intensity],
-          todayRing,
+          day.intensity === 4 && TOP_LEVEL_CLASS,
+          todayOutline,
         )}
         tabIndex={isTabStop ? 0 : -1}
       >

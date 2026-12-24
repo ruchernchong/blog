@@ -28,15 +28,13 @@ export function UsageCacheSummary({
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-6">
+    <dl className="grid grid-cols-2 gap-4">
       {figures.map((figure) => (
-        <div className="flex flex-col gap-2" key={figure.label}>
+        <div className="flex flex-col" key={figure.label}>
           <dt className="font-medium text-muted text-xs uppercase tracking-wider">
             {figure.label}
           </dt>
-          <dd className="font-bold text-3xl tracking-tighter sm:text-4xl">
-            {figure.value}
-          </dd>
+          <dd className="font-bold text-2xl tracking-tight">{figure.value}</dd>
         </div>
       ))}
     </dl>
