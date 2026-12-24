@@ -154,7 +154,8 @@ describe("UsageHeatmap", () => {
         clientY: top + height / 2,
       }),
     );
-    await expect.element(screen.getByText("12 Mar 2025")).toBeInTheDocument();
+    // Only the caption joins a day's figures; its date is in the 1B+ list too.
+    await expect.element(screen.getByText(/3B tokens · /)).toBeInTheDocument();
     await expect
       .element(screen.getByText(/select for details/))
       .not.toBeInTheDocument();
