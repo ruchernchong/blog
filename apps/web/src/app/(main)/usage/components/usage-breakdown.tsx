@@ -228,7 +228,7 @@ function RowVisual({
 
   const providers = viewId === "provider" ? [row.key] : rowProviders(row);
   return (
-    <span className="flex shrink-0 items-center gap-1">
+    <span className="flex shrink-0 items-center gap-2">
       {providers.map((provider) => (
         <ProviderLogo key={provider} provider={provider} />
       ))}
