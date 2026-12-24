@@ -39,6 +39,7 @@ const renderHeatmap = (searchParams = "?year=2025") =>
     <UsageHeatmap
       bestDay={bestDay}
       contributions={contributions}
+      highUsageDays={[]}
       modelDisplayNames={{}}
     />,
     { wrapper: withNuqsTestingAdapter({ searchParams }) },

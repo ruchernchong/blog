@@ -18,7 +18,6 @@ import { UsageCache } from "./components/usage-cache";
 import { UsageEffortLevels } from "./components/usage-effort-levels";
 import { UsageHeatmap } from "./components/usage-heatmap";
 import { UsageHero } from "./components/usage-hero";
-import { UsageHighDays } from "./components/usage-high-days";
 import { UsageLastUpdated } from "./components/usage-last-updated";
 import { UsageModelDrawer } from "./components/usage-model-drawer";
 import { UsagePeriod } from "./components/usage-period";
@@ -84,7 +83,14 @@ export default async function UsagePage() {
         summary={profile.summary}
       />
 
-      {/* The Explorer leads; the rest is arranged so more fits on a screen. */}
+      <UsageHeatmap
+        bestDay={profile.summary.bestDay}
+        contributions={profile.contributions}
+        highUsageDays={profile.summary.highUsageDays}
+        modelDisplayNames={modelDisplayNames}
+      />
+
+      {/* Smaller views sit beside the Explorer so more fits on a screen. */}
       <div className="grid gap-8 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
           <Suspense fallback={<UsageBreakdownFallback {...breakdownProps} />}>
@@ -96,30 +102,23 @@ export default async function UsagePage() {
             comparisons={profile.periods}
             modelDisplayNames={modelDisplayNames}
           />
-          <UsageHighDays days={profile.summary.highUsageDays} />
           <UsageCache
             cacheSavings={profile.cacheSavings}
-            className="md:col-span-2 xl:col-span-1"
             tokenMix={profile.tokenMix}
           />
+          {profile.effort ? (
+            <UsageEffortLevels
+              className="md:col-span-2 xl:col-span-1"
+              effort={profile.effort}
+            />
+          ) : null}
         </div>
       </div>
 
-      <UsageHeatmap
-        bestDay={profile.summary.bestDay}
-        contributions={profile.contributions}
+      <UsageStackShift
         modelDisplayNames={modelDisplayNames}
+        weeklyShare={profile.weeklyShare}
       />
-
-      <div className="grid gap-8 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2">
-          <UsageStackShift
-            modelDisplayNames={modelDisplayNames}
-            weeklyShare={profile.weeklyShare}
-          />
-        </div>
-        {profile.effort ? <UsageEffortLevels effort={profile.effort} /> : null}
-      </div>
 
       <Suspense>
         <UsageModelDrawer

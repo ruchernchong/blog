@@ -4,6 +4,7 @@ import { UsageSection } from "./usage-section";
 import { UsageShareList } from "./usage-share-list";
 
 interface UsageEffortLevelsProps {
+  className?: string;
   effort: EffortSummary;
 }
 
@@ -13,6 +14,7 @@ interface UsageEffortLevelsProps {
  * horizontal percentage rows.
  */
 export function UsageEffortLevels({
+  className,
   effort,
 }: Readonly<UsageEffortLevelsProps>) {
   const { levels, classifiedSessionCount, unclassifiedSessionCount } = effort;
@@ -23,7 +25,12 @@ export function UsageEffortLevels({
       : `${formatNumber(classifiedSessionCount)} of ${formatNumber(totalSessions)} sessions classified.`;
 
   return (
-    <UsageSection description={caption} id="effort" title="Effort levels">
+    <UsageSection
+      className={className}
+      description={caption}
+      id="effort"
+      title="Effort levels"
+    >
       <UsageShareList
         label="Sessions by effort level"
         shares={levels.map(({ level, sessionCount }) => ({

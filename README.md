@@ -59,7 +59,7 @@ pnpm build           # Build for production
 ### Analytics & Stats
 - **Analytics**: PostHog and Vercel Analytics
 - **Dashboard**: PostHog-backed visitor analytics (Query API) at /dashboard
-- **AI Usage**: Public /usage page for my coding agents at API-equivalent list prices: a filterable Explorer with per-model profiles, busiest day and 1B+ token days, period comparison, daily activity chart and heatmap, model and agent share over time, and cache and effort
+- **AI Usage**: Public /usage page for my coding agents at API-equivalent list prices: busiest day and 1B+ token days, daily activity chart and heatmap, a filterable Explorer with per-model profiles, period comparison, cache and effort, and model and agent share over time
 - **Post Statistics**: Client-side views tracking (likes temporarily disabled)
 - **Popular Posts**: Top posts by view count
 - **Related Posts**: Tag-based recommendations with Jaccard similarity

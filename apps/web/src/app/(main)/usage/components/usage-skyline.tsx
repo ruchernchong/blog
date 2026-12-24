@@ -71,7 +71,7 @@ export function UsageSkyline({
   return (
     // The 4px pull matches the heatmap's trailing column gap, which its last
     // week does not have, so the slots line up with the columns.
-    <div aria-hidden="true" className="relative -mr-1 h-28">
+    <div aria-hidden="true" className="relative -mr-1 h-40">
       <svg
         className="size-full"
         onPointerLeave={() => onHover(null)}

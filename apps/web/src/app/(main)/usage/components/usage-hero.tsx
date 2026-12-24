@@ -14,8 +14,8 @@ interface UsageHeroProps {
 }
 
 /**
- * Page title over one row of all-time figures. Kept short so the Explorer
- * starts high on the first screen. Each figure's note says what it is
+ * Page title over one row of all-time figures. Kept short so Activity
+ * and the Explorer start high on the page. Each figure's note says what it is
  * measured against.
  */
 export function UsageHero({ summary, lastUpdated }: Readonly<UsageHeroProps>) {
