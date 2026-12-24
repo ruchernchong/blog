@@ -8,28 +8,55 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { INTENSITY_CLASSES } from "@workspace/usage";
 import {
   formatCost,
   formatNumber,
   formatTokens,
 } from "@workspace/usage/format";
+import {
+  INTENSITY_CLASSES,
+  TOP_LEVEL_CLASS,
+} from "@workspace/usage/heatmap-intensity";
 import type {
   HeatmapCell,
   HeatmapLayout,
 } from "@workspace/usage/heatmap-layout";
 import type {
+  BestDay,
   DayContribution,
   ModelDayBreakdown,
 } from "@workspace/usage/types";
 import { format, parseISO } from "date-fns";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { UsageSkyline } from "./usage-skyline";
+
+/** Days each arrow key moves by: columns are weeks, rows are weekdays. */
+const ARROW_STEPS: Record<string, number> = {
+  ArrowDown: 1,
+  ArrowLeft: -7,
+  ArrowRight: 7,
+  ArrowUp: -1,
+};
+
+/** Only days with usage open a breakdown, so only they take focus. */
+const isPressable = (cell: HeatmapCell | undefined) =>
+  (cell?.contribution?.totals.tokens ?? 0) > 0;
 
 interface HeatmapGridClientProps {
+  /** All-time busiest day, marked in the year that contains it. */
+  bestDay: BestDay | null;
   layout: HeatmapLayout;
   /** Registry slug → display name, for the per-day model rows. */
   modelDisplayNames: Record<string, string>;
   today: string | null;
+  /** Calendar year shown, for the grid's accessible name. */
+  year: string;
 }
 
 /**
@@ -37,6 +64,9 @@ interface HeatmapGridClientProps {
  * Only active days are pressable: each opens a HeroUI Popover with the day's
  * totals as icon-led figures and the models that ran. The content renders
  * lazily on open, so the ~250-cell grid stays light.
+ *
+ * The grid is one tab stop: arrow keys move between active days, so keyboard
+ * users are not walked through a whole year to reach the next section.
  *
  * A caption under the grid tracks the hovered/focused day and spells out the
  * press affordance — a heatmap otherwise reads as decoration, and the popover
@@ -47,12 +77,19 @@ interface HeatmapGridClientProps {
  * target is the whole point here, so width is the thing that gives.
  */
 export function HeatmapGridClient({
+  bestDay,
   layout,
   modelDisplayNames,
   today,
+  year,
 }: Readonly<HeatmapGridClientProps>) {
   const { weeks, monthLabels } = layout;
   const [preview, setPreview] = useState<DayContribution | null>(null);
+  // Kept apart from `preview`: a skyline bar cannot be selected, so its caption
+  // must not say so.
+  const [hoveredBar, setHoveredBar] = useState<DayContribution | null>(null);
+  const captionDay = preview ?? hoveredBar;
+  const [focusedDate, setFocusedDate] = useState<string | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   // The day worth opening on: today while viewing the year that contains it,
@@ -93,6 +130,37 @@ export function HeatmapGridClient({
     scroller.scrollLeft = Math.min(furthest, offset - scroller.clientWidth);
   }, [anchorDate]);
 
+  // The one day Tab lands on: the last one focused, else the latest active day.
+  const cells = weeks.flat();
+  const tabStopDate = (
+    cells.find((cell) => cell.date === focusedDate && isPressable(cell)) ??
+    cells.findLast(isPressable)
+  )?.date;
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Leave browser shortcuts such as Alt+Left (Back) alone.
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+      return;
+    }
+    const step = ARROW_STEPS[event.key];
+    const date = (event.target as HTMLElement).dataset.date;
+    if (!step || !date) {
+      return;
+    }
+    event.preventDefault();
+    // Skip idle days rather than stopping at the first gap.
+    let index = cells.findIndex((cell) => cell.date === date) + step;
+    while (cells[index] && !isPressable(cells[index])) {
+      index += step;
+    }
+    const next = cells[index]?.date;
+    if (next) {
+      scrollerRef.current
+        ?.querySelector<HTMLElement>(`[data-date="${next}"]`)
+        ?.focus();
+    }
+  };
+
   // One stretchable column per week so the grid fills its container's full
   // width; cells stay square via `aspect-square`. The floor matters more than
   // the ceiling: with 53 columns and a 4px gap, `minmax(0, …)` leaves the gaps
@@ -100,10 +168,13 @@ export function HeatmapGridClient({
   // too small to press. Below the floor the grid scrolls instead of shrinking.
   // The floor itself comes from `--heatmap-cell` so it can differ by breakpoint.
   const columns = `repeat(${weeks.length}, minmax(var(--heatmap-cell), 1fr))`;
+  // The same floor for the whole stack. The grids would overflow to it on their
+  // own, but the skyline has no columns to hold it open.
+  const minWidth = `calc(${weeks.length} * (var(--heatmap-cell) + 0.25rem) - 0.25rem)`;
 
   return (
     <div className="flex w-full flex-col gap-2">
-      {/* Both rows share `columns`, so they stay column-aligned inside the one
+      {/* Every row shares `columns`, so they stay column-aligned inside the one
           scroller. The caption sits outside it and stays put while you scroll.
           The padding is clearance, not spacing: `overflow-x` resolves the
           vertical axis to `auto` as well, which would otherwise crop the hover
@@ -113,62 +184,81 @@ export function HeatmapGridClient({
           and scroll. From `sm` up the floor sits under the width a desktop card
           settles at, leaving those layouts filling their container as before. */}
       <div
-        className="flex flex-col gap-2 overflow-x-auto p-1.5 [--heatmap-cell:16px] sm:[--heatmap-cell:10px]"
+        className="overflow-x-auto p-1.5 [--heatmap-cell:20px] sm:[--heatmap-cell:10px]"
         ref={scrollerRef}
       >
-        {/* Month labels: one slot per week column, label at its start column. */}
-        <div
-          className="grid gap-1 text-muted text-xs"
-          style={{ gridTemplateColumns: columns }}
-        >
-          {weeks.map((week, weekIndex) => {
-            const month = monthLabels.find((m) => m.weekIndex === weekIndex);
-            return (
-              <div
-                className="h-4"
-                key={week.map((cell) => cell.date ?? "").join("|")}
-              >
-                {month?.label}
-              </div>
-            );
-          })}
-        </div>
+        <div className="flex flex-col gap-2" style={{ minWidth }}>
+          <UsageSkyline
+            bestDay={bestDay}
+            markedDate={captionDay?.date ?? null}
+            onHover={setHoveredBar}
+            weeks={weeks}
+          />
 
-        <div
-          className="grid grid-flow-col grid-rows-7 gap-1"
-          style={{ gridTemplateColumns: columns }}
-        >
-          {weeks.map((week, weekIndex) =>
-            week.map((cell, dayIndex) => (
-              <Cell
-                cell={cell}
-                modelDisplayNames={modelDisplayNames}
-                onPreview={setPreview}
-                today={today}
-                // biome-ignore lint/suspicious/noArrayIndexKey: grid position is the identity
-                key={`${weekIndex}-${dayIndex}`}
-              />
-            )),
-          )}
+          {/* Month labels: one slot per week column, label at its start column. */}
+          <div
+            className="grid gap-1 text-muted text-xs"
+            style={{ gridTemplateColumns: columns }}
+          >
+            {weeks.map((week, weekIndex) => {
+              const month = monthLabels.find((m) => m.weekIndex === weekIndex);
+              return (
+                <div
+                  className="h-4"
+                  key={week.map((cell) => cell.date ?? "").join("|")}
+                >
+                  {month?.label}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form controls */}
+          <div
+            aria-label={`Active days in ${year}. Use the arrow keys to move between days.`}
+            className="grid grid-flow-col grid-rows-7 gap-1"
+            onKeyDown={handleKeyDown}
+            role="group"
+            style={{ gridTemplateColumns: columns }}
+          >
+            {weeks.map((week, weekIndex) =>
+              week.map((cell, dayIndex) => (
+                <Cell
+                  cell={cell}
+                  isBusiest={cell.date !== null && cell.date === bestDay?.date}
+                  isTabStop={cell.date !== null && cell.date === tabStopDate}
+                  modelDisplayNames={modelDisplayNames}
+                  onFocusDate={setFocusedDate}
+                  onPreview={setPreview}
+                  today={today}
+                  // biome-ignore lint/suspicious/noArrayIndexKey: grid position is the identity
+                  key={`${weekIndex}-${dayIndex}`}
+                />
+              )),
+            )}
+          </div>
         </div>
       </div>
 
       {/* Reserved height, so swapping days never shifts the layout. Narrow
           screens need two lines for the same caption, hence the breakpoint. */}
       <p className="min-h-10 text-sm sm:min-h-5">
-        {preview ? (
+        {captionDay ? (
           <>
             <span className="font-medium">
-              {format(parseISO(preview.date), "d MMM yyyy")}
+              {format(parseISO(captionDay.date), "d MMM yyyy")}
             </span>
             <span className="text-muted">
               {" · "}
-              {formatTokens(preview.totals.tokens)} tokens ·{" "}
-              {formatCost(preview.totals.cost)} · select for details
+              {formatTokens(captionDay.totals.tokens)} tokens ·{" "}
+              {formatCost(captionDay.totals.cost)}
+              {preview && " · select for details"}
             </span>
           </>
         ) : (
-          <span className="text-muted">Select any day for its breakdown.</span>
+          <span className="text-muted">
+            Select an active day for its breakdown.
+          </span>
         )}
       </p>
     </div>
@@ -177,12 +267,18 @@ export function HeatmapGridClient({
 
 function Cell({
   cell,
+  isBusiest,
+  isTabStop,
   modelDisplayNames,
+  onFocusDate,
   onPreview,
   today,
 }: Readonly<{
   cell: HeatmapCell;
+  isBusiest: boolean;
+  isTabStop: boolean;
   modelDisplayNames: Record<string, string>;
+  onFocusDate: (date: string) => void;
   onPreview: (day: DayContribution | null) => void;
   today: string | null;
 }>) {
@@ -194,38 +290,53 @@ function Cell({
     return <div className="aspect-square w-full rounded-sm bg-transparent" />;
   }
 
-  // Future days carry no data yet; keep the base swatch so the year grid stays
-  // visually complete, but skip the popover and hover affordances.
-  if (today && day.date > today) {
+  const isToday = day.date === today;
+  // Dashed, so it is not mistaken for the solid outline of a 1B+ day.
+  const todayOutline =
+    isToday && "outline-2 outline-dashed outline-muted outline-offset-1";
+
+  // Idle and future days have no breakdown to open. Keep the base swatch so the
+  // year grid stays complete, and fade the future so it does not read as idle.
+  if (!isPressable(cell)) {
     return (
       <div
-        className={cn("aspect-square w-full rounded-sm", INTENSITY_CLASSES[0])}
+        className={cn(
+          "aspect-square w-full rounded-sm",
+          INTENSITY_CLASSES[0],
+          today && day.date > today && "opacity-40",
+          todayOutline,
+        )}
         data-date={day.date}
       />
     );
   }
 
   const label = format(parseISO(day.date), "d MMM yyyy");
-  const isToday = day.date === today;
   const heading = isToday ? `Today, ${label}` : label;
 
   return (
     <Popover>
       <Popover.Trigger
-        aria-label={`${isToday ? "Today, " : ""}${label}: ${formatTokens(day.totals.tokens)} tokens, ${formatCost(day.totals.cost)}, ${formatNumber(day.totals.messages)} messages`}
+        aria-label={`${isToday ? "Today, " : ""}${label}${isBusiest ? ", busiest day" : ""}: ${formatTokens(day.totals.tokens)} tokens, ${formatCost(day.totals.cost)}, ${formatNumber(day.totals.messages)} messages`}
         // Scroll anchor for the grid; see the effect in HeatmapGridClient.
         data-date={day.date}
         onBlur={() => onPreview(null)}
-        onFocus={() => onPreview(day)}
+        onFocus={() => {
+          onFocusDate(day.date);
+          onPreview(day);
+        }}
         onPointerEnter={() => onPreview(day)}
         onPointerLeave={() => onPreview(null)}
         className={cn(
-          "aspect-square w-full cursor-pointer rounded-sm transition duration-150 ease-out hover:scale-125 hover:ring-2 hover:ring-accent/60 hover:ring-offset-1 hover:ring-offset-background focus:outline-none focus-visible:ring-2 focus-visible:ring-accent",
+          "grid aspect-square w-full cursor-pointer place-items-center rounded-sm transition duration-150 ease-out hover:scale-125 hover:ring-2 hover:ring-accent/60 hover:ring-offset-1 hover:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           INTENSITY_CLASSES[day.intensity],
-          isToday &&
-            "ring-2 ring-primary/70 ring-offset-1 ring-offset-background",
+          day.intensity === 4 && TOP_LEVEL_CLASS,
+          todayOutline,
         )}
-      />
+        tabIndex={isTabStop ? 0 : -1}
+      >
+        {isBusiest && <span className="size-1.5 rounded-full bg-background" />}
+      </Popover.Trigger>
       {/* Sized to its content (capped), not a fixed width: the figures row is
           the widest thing here and a five-figure cost would otherwise spill. */}
       <Popover.Content className="w-max max-w-72" offset={8}>

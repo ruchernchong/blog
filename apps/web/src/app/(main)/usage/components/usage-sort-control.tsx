@@ -9,7 +9,7 @@ function isSortColumn(column: unknown): column is UsageSortColumn {
   return USAGE_SORT_COLUMNS.includes(column as UsageSortColumn);
 }
 
-/** Sort choices for the phone card list, which has no sortable headers. */
+/** Sort choices for the two-line rows below `lg`, which has no sortable headers. */
 const MOBILE_SORT_OPTIONS: { id: UsageSortColumn; label: string }[] = [
   { id: "tokens", label: "Tokens" },
   { id: "cost", label: "API equivalent" },
@@ -20,7 +20,7 @@ const MOBILE_SORT_OPTIONS: { id: UsageSortColumn; label: string }[] = [
 ];
 
 /**
- * Sort menu plus direction toggle for the phone card list. Drives the same
+ * Sort menu plus direction toggle for the two-line rows below `lg`. Drives the same
  * `?sort=` / `?dir=` state as the desktop grid's column headers.
  */
 export function UsageSortControl({

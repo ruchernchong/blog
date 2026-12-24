@@ -4,6 +4,7 @@ import { Drawer } from "@heroui/react";
 import {
   formatCost,
   formatNumber,
+  formatShare,
   formatTokens,
 } from "@workspace/usage/format";
 import { deriveModelCharacter } from "@workspace/usage/model-character";
@@ -18,11 +19,6 @@ interface UsageModelDrawerProps {
   modelDisplayNames: Record<string, string>;
   providerDisplayNames: Record<string, string>;
 }
-
-const percent = new Intl.NumberFormat("en-SG", {
-  maximumFractionDigits: 0,
-  style: "percent",
-});
 
 const formatDate = (date: string) => format(parseISO(date), "d MMM yyyy");
 
@@ -152,7 +148,7 @@ function ModelProfile({
           />
           <Fact
             label="Cache hit"
-            value={orDash(character.cacheHitRate, percent.format)}
+            value={orDash(character.cacheHitRate, formatShare)}
           />
         </dl>
 

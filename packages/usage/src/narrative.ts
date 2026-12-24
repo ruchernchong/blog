@@ -1,4 +1,3 @@
-import { format, parseISO } from "date-fns";
 import { formatNumber, formatTokens } from "./format";
 import type { UsageSummary } from "./types";
 
@@ -20,8 +19,6 @@ export interface UsageNarrativeInput {
     UsageSummary,
     "totalTokens" | "activeDays" | "currentStreak" | "longestStreak"
   >;
-  /** First day with any usage (YYYY-MM-DD), or null when there is none. */
-  firstActiveDate: string | null;
   /** Display name of the model with the most tokens. */
   topModel: string | null;
   /** Agent id with the most tokens. */
@@ -40,27 +37,23 @@ export interface UsageNarrativePart {
 }
 
 /**
- * The hero summary sentence as parts, so the page can set the key figures and
- * names in an accent colour, e.g. "Since March 2025: **4.2B tokens** across
- * **212 active days**, mostly **Claude Opus 4.1** via **Claude Code**. Current
- * streak: **14 days**."
+ * The summary sentence on the Open Graph image as parts, so it can set the key figures and
+ * names in an accent colour, e.g. "**4.2B tokens** across **212 active days**,
+ * mostly **Claude Opus 4.1** via **Claude Code**. Current streak: **14 days**."
  *
- * Deterministic and template-driven so the page reads the same on every render
+ * Deterministic and template-driven so the image reads the same on every render
  * for the same data. Returns null when there is no usage to describe.
  */
 export function buildUsageNarrativeParts({
   summary,
-  firstActiveDate,
   topModel,
   topAgent,
 }: UsageNarrativeInput): UsageNarrativePart[] | null {
-  if (!firstActiveDate || summary.totalTokens <= 0) {
+  if (summary.totalTokens <= 0) {
     return null;
   }
 
-  const since = format(parseISO(firstActiveDate), "MMMM yyyy");
   const parts: UsageNarrativePart[] = [
-    { text: `Since ${since}: ` },
     { text: `${formatTokens(summary.totalTokens)} tokens`, highlight: true },
     { text: " across " },
     { text: days(summary.activeDays, "active "), highlight: true },
@@ -95,9 +88,9 @@ export function buildUsageNarrativeParts({
 }
 
 /**
- * The hero summary sentence as plain text, e.g. "Since March 2025: 4.2B tokens
- * across 212 active days, mostly Claude Opus 4.1 via Claude Code. Current
- * streak: 14 days." Returns null when there is no usage to describe.
+ * The summary sentence as plain text, e.g. "4.2B tokens across 212 active
+ * days, mostly Claude Opus 4.1 via Claude Code. Current streak: 14 days."
+ * Returns null when there is no usage to describe.
  */
 export function buildUsageNarrative(input: UsageNarrativeInput): string | null {
   const parts = buildUsageNarrativeParts(input);

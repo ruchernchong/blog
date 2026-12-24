@@ -68,8 +68,8 @@ describe("UsagePeriodClient", () => {
     await expect.element(screen.getByText("10 / 30")).toBeInTheDocument();
     await expect.element(screen.getByText("Claude Opus")).toBeInTheDocument();
     await expect
-      .element(screen.getByRole("button", { name: "30 days" }))
-      .toHaveAttribute("aria-pressed", "true");
+      .element(screen.getByRole("radio", { name: "30 days" }))
+      .toBeChecked();
   });
 
   it("should switch windows and note missing history", async () => {
@@ -78,7 +78,7 @@ describe("UsagePeriodClient", () => {
       { wrapper: withNuqsTestingAdapter() },
     );
 
-    await screen.getByRole("button", { name: "7 days" }).click();
+    await screen.getByRole("radio", { name: "7 days" }).click();
 
     await expect.element(screen.getByText("2M")).toBeInTheDocument();
     await expect

@@ -1,11 +1,5 @@
 import { addWeeks, format, parseISO, startOfISOWeek } from "date-fns";
-import type {
-  CacheTrendPoint,
-  Cost,
-  UsageFact,
-  WeeklySeries,
-  WeeklyShare,
-} from "./types";
+import type { UsageFact, WeeklySeries, WeeklyShare } from "./types";
 
 /**
  * Series key for everything outside the top N. Underscored so it can never
@@ -173,43 +167,6 @@ export function buildWeeklyShare(
     models: weeklySeries(facts, weeks, (fact) => fact.model, topN, modelFamily),
     agents: weeklySeries(facts, weeks, (fact) => fact.agent, topN),
   };
-}
-
-/**
- * Weekly cache-hit rate (cache reads over all prompt-side tokens) and the
- * estimated saving from those reads versus paying the full input rate.
- */
-export function buildCacheTrend(facts: UsageFact[]): CacheTrendPoint[] {
-  const weeks = denseWeeks(facts);
-  const buckets = new Map(
-    weeks.map((week) => [
-      week,
-      { cacheRead: 0, prompt: 0, savings: 0, priced: false },
-    ]),
-  );
-
-  for (const fact of facts) {
-    const bucket = buckets.get(isoWeekStart(fact.date));
-    if (!bucket) continue;
-    const { input, cacheRead, cacheWrite } = fact.tokens;
-    bucket.cacheRead += cacheRead;
-    bucket.prompt += input + cacheRead + cacheWrite;
-    if (fact.cacheSavings !== null) {
-      bucket.savings += fact.cacheSavings;
-      bucket.priced = true;
-    }
-  }
-
-  return weeks.map((week) => {
-    const bucket = buckets.get(week);
-    const savings: Cost = bucket?.priced ? bucket.savings : null;
-    return {
-      week,
-      hitRate:
-        bucket && bucket.prompt > 0 ? bucket.cacheRead / bucket.prompt : null,
-      savings,
-    };
-  });
 }
 
 /** One stacked-chart row: the week plus each series' share of that week. */

@@ -14,6 +14,11 @@ export const USAGE_STACK_VIEWS = ["model", "agent"] as const;
 
 export type UsageStackView = (typeof USAGE_STACK_VIEWS)[number];
 
+/** How far back the stack chart goes, shortest first. */
+export const USAGE_STACK_RANGES = ["3m", "6m", "all"] as const;
+
+export type UsageStackRange = (typeof USAGE_STACK_RANGES)[number];
+
 export const USAGE_SORT_COLUMNS = [
   "key",
   "provider",
@@ -37,6 +42,8 @@ export const usageParsers = {
   period: parseAsNumberLiteral(PERIOD_LENGTHS).withDefault(30),
   /** Whether the stack-shift chart splits by model or by agent. */
   stack: parseAsStringLiteral(USAGE_STACK_VIEWS).withDefault("model"),
+  /** Recent weeks by default: all time is too much to read at a glance. */
+  range: parseAsStringLiteral(USAGE_STACK_RANGES).withDefault("3m"),
   /** Model id whose profile drawer is open; absent when closed. */
   model: parseAsString,
   /** Active breakdown dataset. */

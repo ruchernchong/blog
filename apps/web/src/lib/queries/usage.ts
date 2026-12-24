@@ -1,3 +1,4 @@
+import { intensityOf } from "@workspace/usage/heatmap-intensity";
 import {
   comparePeriodLengths,
   type DailyModelTokens,
@@ -11,6 +12,7 @@ import {
   type Cost,
   type DayContribution,
   foldEffortSummary,
+  HIGH_USAGE_TOKENS,
   type ModelDayBreakdown,
   type TokenBreakdown,
   type UsageBreakdownRow,
@@ -19,10 +21,7 @@ import {
   type UsageSummary,
   type YearSummary,
 } from "@workspace/usage/types";
-import {
-  buildCacheTrend,
-  buildWeeklyShare,
-} from "@workspace/usage/weekly-insights";
+import { buildWeeklyShare } from "@workspace/usage/weekly-insights";
 import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { and, asc, desc, eq, gt, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
@@ -369,21 +368,10 @@ async function loadUsageProfile(): Promise<UsageProfile> {
     addToRollup(getOrCreateRollup(modelProviders, row.provider), row, cost);
   }
 
-  // --- Dense day array (fill gaps) + intensity scale ------------------------
-  const activeTokenTotals = [...dayMap.values()]
-    .map((day) => day.tokens)
-    .filter((tokens) => tokens > 0)
-    .sort((a, b) => a - b);
-  const intensityOf = makeIntensityScale(activeTokenTotals);
-
+  // --- Dense day array (fill gaps) ------------------------------------------
   const firstDate = rows[0].date;
   const lastDate = rows[rows.length - 1].date;
-  const contributions = buildDenseContributions(
-    dayMap,
-    firstDate,
-    lastDate,
-    intensityOf,
-  );
+  const contributions = buildDenseContributions(dayMap, firstDate, lastDate);
 
   // --- Breakdowns, years, summary ------------------------------------------
   const trendDates = sparklineDates(firstDate, lastDate);
@@ -403,7 +391,7 @@ async function loadUsageProfile(): Promise<UsageProfile> {
   const years = buildYears(contributions);
   const summary = buildSummary(contributions, byAgent, byProvider, byModel);
   const weeklyShare = buildWeeklyShare(facts);
-  const cacheTrend = buildCacheTrend(facts);
+  const cacheSavings = sumCost(facts.map((fact) => fact.cacheSavings));
   const periods = comparePeriodLengths(
     contributions,
     dailyModelTokensOf(facts),
@@ -424,7 +412,7 @@ async function loadUsageProfile(): Promise<UsageProfile> {
     byModel,
     tokenMix,
     weeklyShare,
-    cacheTrend,
+    cacheSavings,
     periods,
     effort: foldEffortSummary(effortRows),
     lastUpdated: lastUpdated.toISOString(),
@@ -614,34 +602,6 @@ function sumCost(values: (number | null)[]): Cost {
   return priced ? total : null;
 }
 
-// --- Intensity (quantile buckets of daily token totals) ---------------------
-
-function quantile(sorted: number[], q: number): number {
-  if (sorted.length === 0) return 0;
-  const pos = (sorted.length - 1) * q;
-  const base = Math.floor(pos);
-  const rest = pos - base;
-  const next = sorted[base + 1];
-  return next === undefined
-    ? sorted[base]
-    : sorted[base] + rest * (next - sorted[base]);
-}
-
-function makeIntensityScale(
-  sortedActiveTokens: number[],
-): (tokens: number) => 0 | 1 | 2 | 3 | 4 {
-  const p25 = quantile(sortedActiveTokens, 0.25);
-  const p50 = quantile(sortedActiveTokens, 0.5);
-  const p75 = quantile(sortedActiveTokens, 0.75);
-  return (tokens: number) => {
-    if (tokens <= 0) return 0;
-    if (tokens <= p25) return 1;
-    if (tokens <= p50) return 2;
-    if (tokens <= p75) return 3;
-    return 4;
-  };
-}
-
 // --- Dense contribution array -----------------------------------------------
 
 /**
@@ -655,7 +615,6 @@ function buildDenseContributions(
   dayMap: Map<string, DayAggregate>,
   firstDate: string,
   lastDate: string,
-  intensityOf: (tokens: number) => 0 | 1 | 2 | 3 | 4,
 ): DayContribution[] {
   const start = parseISO(firstDate);
   const totalDays = differenceInCalendarDays(parseISO(lastDate), start) + 1;
@@ -803,6 +762,7 @@ function buildSummary(
   let maxCostInSingleDay = 0;
   let activeDays = 0;
   let bestDay: UsageSummary["bestDay"] = null;
+  const highUsageDays: UsageSummary["highUsageDays"] = [];
   let currentStreak = 0;
   let longestStreak = 0;
   let runningStreak = 0;
@@ -817,9 +777,13 @@ function buildSummary(
       runningStreak += 1;
       if (runningStreak > longestStreak) longestStreak = runningStreak;
       if (dayCost > maxCostInSingleDay) maxCostInSingleDay = dayCost;
-      if (!bestDay || dayCost > bestDay.cost) {
-        bestDay = { date: day.date, cost: dayCost, tokens: day.totals.tokens };
-      }
+      const standout = {
+        date: day.date,
+        cost: dayCost,
+        tokens: day.totals.tokens,
+      };
+      if (standout.tokens >= HIGH_USAGE_TOKENS) highUsageDays.push(standout);
+      if (!bestDay || standout.tokens > bestDay.tokens) bestDay = standout;
     } else {
       runningStreak = 0;
     }
@@ -840,6 +804,7 @@ function buildSummary(
     currentStreak,
     longestStreak,
     bestDay,
+    highUsageDays: highUsageDays.sort((a, b) => b.tokens - a.tokens),
     favouriteModel: byModel[0]?.key ?? null,
   };
 }
@@ -859,6 +824,7 @@ function emptyProfile(): UsageProfile {
       currentStreak: 0,
       longestStreak: 0,
       bestDay: null,
+      highUsageDays: [],
       favouriteModel: null,
     },
     years: [],
@@ -868,7 +834,7 @@ function emptyProfile(): UsageProfile {
     byModel: [],
     tokenMix: emptyTokenBreakdown(),
     weeklyShare: { weeks: [], models: [], agents: [] },
-    cacheTrend: [],
+    cacheSavings: null,
     periods: { 7: null, 30: null, 90: null },
     effort: null,
     lastUpdated: null,

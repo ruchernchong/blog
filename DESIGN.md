@@ -154,9 +154,10 @@ red. They never stand in for the accent.
 
 The five chart colours `--chart-1` through `--chart-5` are derived from `accent`
 by stepping lightness in relative `oklch()` (`calc(l - 0.24)` through
-`calc(l + 0.24)`), so data visualisations stay on-brand. They live in `globals.css`
-rather than the token map above, because relative-colour expressions are not static
-primitives.
+`calc(l + 0.24)`), so data visualisations stay on-brand. The order mirrors in the
+dark theme: `--chart-1` is always the step furthest from the surface, so "more"
+reads as stronger in both themes. They live in `globals.css` rather than the token
+map above, because relative-colour expressions are not static primitives.
 
 **Dark theme.** The same accent rides over inverted surfaces: `background`
 `oklch(12% 0.005 285.823)`, `foreground` aliases `snow`, `surface`

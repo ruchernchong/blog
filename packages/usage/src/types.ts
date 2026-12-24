@@ -64,7 +64,7 @@ export interface DayContribution {
     cost: Cost;
     messages: number;
   };
-  /** Quantile bucket of daily token total: 0 (none) … 4 (most). */
+  /** Fixed step of the daily token total: 0 (none) … 4 (1B+). */
   intensity: 0 | 1 | 2 | 3 | 4;
   tokenBreakdown: TokenBreakdown;
   agents: AgentDayBreakdown[];
@@ -83,6 +83,10 @@ export interface YearSummary {
   range: { start: string; end: string };
 }
 
+/** A day at or above this many tokens counts as a high-usage day. */
+export const HIGH_USAGE_TOKENS = 1_000_000_000;
+
+/** A standout day: the busiest one, or one that reached 1B. */
 export interface BestDay {
   date: string;
   cost: number;
@@ -104,7 +108,10 @@ export interface UsageSummary {
   models: string[];
   currentStreak: number;
   longestStreak: number;
+  /** Day with the most tokens; the earliest one on a tie. */
   bestDay: BestDay | null;
+  /** Days with at least {@link HIGH_USAGE_TOKENS} tokens, biggest first. */
+  highUsageDays: BestDay[];
   favouriteModel: string | null;
 }
 
@@ -140,7 +147,7 @@ export interface UsageBreakdownRow {
 
 /**
  * One priced daily row, flattened for the pure insight builders
- * (`buildWeeklyShare`, `buildCacheTrend`). `model` is the canonical registry id
+ * (`buildWeeklyShare`). `model` is the canonical registry id
  * (aliases folded), and `cost` / `cacheSavings` are `null` when unpriced.
  */
 export interface UsageFact {
@@ -174,16 +181,6 @@ export interface WeeklyShare {
   agents: WeeklySeries[];
 }
 
-/** One ISO week of cache behaviour. */
-export interface CacheTrendPoint {
-  /** ISO week start (Monday, YYYY-MM-DD). */
-  week: string;
-  /** cacheRead / (input + cacheRead + cacheWrite); null for an idle week. */
-  hitRate: number | null;
-  /** Summed {@link UsageFact.cacheSavings}; null when nothing was priced. */
-  savings: Cost;
-}
-
 export interface UsageProfile {
   summary: UsageSummary;
   years: YearSummary[];
@@ -195,8 +192,8 @@ export interface UsageProfile {
   tokenMix: TokenBreakdown;
   /** Weekly token share by model (top N + other) and by agent. */
   weeklyShare: WeeklyShare;
-  /** Weekly cache-hit rate and estimated savings. */
-  cacheTrend: CacheTrendPoint[];
+  /** All-time {@link UsageFact.cacheSavings}; null when nothing was priced. */
+  cacheSavings: Cost;
   /**
    * "This period" comparisons for every offered window, with the top model
    * taken from uncapped per-model totals.

@@ -1,4 +1,3 @@
-import { buildUsageNarrativeParts } from "@workspace/usage/narrative";
 import type { UsageProfile } from "@workspace/usage/types";
 import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
@@ -15,12 +14,11 @@ import {
   UsageBreakdown,
   UsageBreakdownFallback,
 } from "./components/usage-breakdown";
-import { UsageCacheEffort } from "./components/usage-cache-effort";
-import { UsageCostScatter } from "./components/usage-cost-scatter";
+import { UsageCache } from "./components/usage-cache";
+import { UsageEffortLevels } from "./components/usage-effort-levels";
 import { UsageHeatmap } from "./components/usage-heatmap";
 import { UsageHero } from "./components/usage-hero";
 import { UsageLastUpdated } from "./components/usage-last-updated";
-import { UsageModelCharacter } from "./components/usage-model-character";
 import { UsageModelDrawer } from "./components/usage-model-drawer";
 import { UsagePeriod } from "./components/usage-period";
 import { UsageStackShift } from "./components/usage-stack-shift";
@@ -64,86 +62,63 @@ export default async function UsagePage() {
       getOpenWeightModelIds(getUsageModelIds(profile)),
     ]);
 
-  const narrative = buildUsageNarrativeParts({
-    summary: profile.summary,
-    firstActiveDate:
-      profile.contributions.find((day) => day.totals.tokens > 0)?.date ?? null,
-    topModel: profile.summary.favouriteModel
-      ? (modelDisplayNames[profile.summary.favouriteModel] ??
-        profile.summary.favouriteModel)
-      : null,
-    topAgent: profile.byAgent[0]?.key ?? null,
-  });
-
-  const breakdownViews = getBreakdownViews(profile);
-
+  const breakdownProps = {
+    providerDisplayNames,
+    modelDisplayNames,
+    openWeightModelIds,
+    title: "Explorer",
+    views: getBreakdownViews(profile),
+  };
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-12">
+    // Each view that reads the URL (nuqs, so useSearchParams) sits inside a
+    // Suspense boundary, as Cache Components needs. Its fallback is the view's
+    // default state, so everything is in the prerendered HTML.
+    <div className="flex w-full flex-col gap-8">
       <UsageHero
-        description={description}
         lastUpdated={
           profile.lastUpdated ? (
             <UsageLastUpdated date={profile.lastUpdated} />
           ) : null
         }
-        narrative={narrative}
         summary={profile.summary}
       />
 
-      {/* The heatmap, period, stack-shift and breakdown sections read URL
-          state via nuqs, which uses useSearchParams; under Cache Components
-          that must sit inside a Suspense boundary. Each boundary's fallback
-          is the section's default view, so it is in the prerendered HTML. */}
       <UsageHeatmap
+        bestDay={profile.summary.bestDay}
         contributions={profile.contributions}
+        highUsageDays={profile.summary.highUsageDays}
         modelDisplayNames={modelDisplayNames}
       />
 
-      <UsagePeriod
-        comparisons={profile.periods}
-        modelDisplayNames={modelDisplayNames}
-      />
+      {/* Smaller views sit beside the Explorer so more fits on a screen. */}
+      <div className="grid gap-8 xl:grid-cols-3">
+        <div className="min-w-0 xl:col-span-2">
+          <Suspense fallback={<UsageBreakdownFallback {...breakdownProps} />}>
+            <UsageBreakdown {...breakdownProps} />
+          </Suspense>
+        </div>
+        <div className="grid min-w-0 content-start gap-8 md:grid-cols-2 xl:grid-cols-1">
+          <UsagePeriod
+            comparisons={profile.periods}
+            modelDisplayNames={modelDisplayNames}
+          />
+          <UsageCache
+            cacheSavings={profile.cacheSavings}
+            tokenMix={profile.tokenMix}
+          />
+          {profile.effort ? (
+            <UsageEffortLevels
+              className="md:col-span-2 xl:col-span-1"
+              effort={profile.effort}
+            />
+          ) : null}
+        </div>
+      </div>
 
       <UsageStackShift
         modelDisplayNames={modelDisplayNames}
         weeklyShare={profile.weeklyShare}
       />
-
-      <UsageModelCharacter
-        byModel={profile.byModel}
-        modelDisplayNames={modelDisplayNames}
-      />
-
-      <UsageCostScatter
-        byModel={profile.byModel}
-        modelDisplayNames={modelDisplayNames}
-      />
-
-      <UsageCacheEffort
-        cacheTrend={profile.cacheTrend}
-        effort={profile.effort}
-        tokenMix={profile.tokenMix}
-      />
-
-      <Suspense
-        fallback={
-          <UsageBreakdownFallback
-            providerDisplayNames={providerDisplayNames}
-            modelDisplayNames={modelDisplayNames}
-            openWeightModelIds={openWeightModelIds}
-            title="Explorer"
-            views={breakdownViews}
-          />
-        }
-      >
-        <UsageBreakdown
-          providerDisplayNames={providerDisplayNames}
-          modelDisplayNames={modelDisplayNames}
-          openWeightModelIds={openWeightModelIds}
-          title="Explorer"
-          views={breakdownViews}
-        />
-      </Suspense>
 
       <Suspense>
         <UsageModelDrawer

@@ -19,11 +19,7 @@ export function UsagePeriod({
   modelDisplayNames,
 }: Readonly<UsagePeriodProps>) {
   return (
-    <UsageSection
-      description="The latest stretch of data against the one before it."
-      id="period"
-      title="This period"
-    >
+    <UsageSection id="period" title="This period">
       <Suspense
         fallback={
           <UsagePeriodFallback

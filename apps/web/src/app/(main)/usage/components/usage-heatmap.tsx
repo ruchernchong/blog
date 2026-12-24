@@ -1,5 +1,10 @@
+import { formatTokens } from "@workspace/usage/format";
 import { buildHeatmapLayout } from "@workspace/usage/heatmap-layout";
-import type { DayContribution } from "@workspace/usage/types";
+import {
+  type BestDay,
+  type DayContribution,
+  HIGH_USAGE_TOKENS,
+} from "@workspace/usage/types";
 import { eachDayOfInterval, format } from "date-fns";
 import { Suspense } from "react";
 import {
@@ -7,11 +12,16 @@ import {
   UsageHeatmapClient,
   UsageHeatmapFallback,
 } from "./usage-heatmap.client";
+import { UsageHighDays } from "./usage-high-days";
 import { UsageSection } from "./usage-section";
 
 interface UsageHeatmapProps {
+  /** All-time busiest day, marked in the year that contains it. */
+  bestDay: BestDay | null;
   className?: string;
   contributions: DayContribution[];
+  /** All-time days that reached 1B, biggest first. */
+  highUsageDays: BestDay[];
   /** Registry slug → display name, for the per-day model rows. */
   modelDisplayNames: Record<string, string>;
 }
@@ -58,8 +68,10 @@ function fullYear(year: string, days: DayContribution[]): DayContribution[] {
  * the client only switches between ready-made grids. Years are newest-first.
  */
 export function UsageHeatmap({
+  bestDay,
   className,
   contributions,
+  highUsageDays,
   modelDisplayNames,
 }: Readonly<UsageHeatmapProps>) {
   const byYear = new Map<string, DayContribution[]>();
@@ -83,7 +95,7 @@ export function UsageHeatmap({
   return (
     <UsageSection
       className={className}
-      description="Daily token usage across all agents."
+      description={`Tokens per day across all my agents. The dashed line marks ${formatTokens(HIGH_USAGE_TOKENS)}.`}
       id="activity"
       title="Activity"
     >
@@ -93,17 +105,20 @@ export function UsageHeatmap({
         <Suspense
           fallback={
             <UsageHeatmapFallback
+              bestDay={bestDay}
               modelDisplayNames={modelDisplayNames}
               years={years}
             />
           }
         >
           <UsageHeatmapClient
+            bestDay={bestDay}
             modelDisplayNames={modelDisplayNames}
             years={years}
           />
         </Suspense>
       )}
+      <UsageHighDays days={highUsageDays} />
     </UsageSection>
   );
 }

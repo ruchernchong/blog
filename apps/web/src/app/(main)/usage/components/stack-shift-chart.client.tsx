@@ -1,6 +1,7 @@
 "use client";
 
 import { AreaChart, ChartTooltip } from "@heroui-pro/react";
+import { formatShare } from "@workspace/usage/format";
 import {
   memberShareKey,
   type WeeklyShareRow,
@@ -14,15 +15,6 @@ interface StackShiftChartClientProps {
   rows: WeeklyShareRow[];
   series: SeriesMeta[];
 }
-
-const sharePercent = new Intl.NumberFormat("en-SG", {
-  maximumFractionDigits: 0,
-  style: "percent",
-});
-
-// A used-but-tiny share would round to "0%", which reads as unused.
-const formatShare = (share: number) =>
-  share < 0.005 ? "<1%" : sharePercent.format(share);
 
 const formatTick = (week: string) => format(parseISO(week), "MMM yy");
 
@@ -121,7 +113,7 @@ export function StackShiftChartClient({
     );
 
   return (
-    <AreaChart data={rows} height={320}>
+    <AreaChart data={rows} height={280}>
       <AreaChart.Grid vertical={false} />
       <AreaChart.XAxis
         dataKey="week"
@@ -132,7 +124,8 @@ export function StackShiftChartClient({
       />
       <AreaChart.YAxis
         domain={[0, 1]}
-        tickFormatter={(value: number) => sharePercent.format(value)}
+        tickFormatter={formatShare}
+        ticks={[0, 0.25, 0.5, 0.75, 1]}
         width={48}
       />
       {series.map((entry) => (

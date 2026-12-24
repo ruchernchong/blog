@@ -46,6 +46,23 @@ describe("describeSeries", () => {
     ]);
   });
 
+  it("should share out only the last weeks, without changing colours", () => {
+    const described = describeSeries(
+      [
+        { key: "retired", tokens: [90, 0, 0] },
+        { key: "opus", tokens: [0, 30, 30] },
+        { key: "sonnet", tokens: [0, 0, 20] },
+      ],
+      (key) => key,
+      2,
+    );
+
+    expect(described.map(({ share }) => share)).toEqual([0, 0.75, 0.25]);
+    expect(described.map(({ color }) => color)).toEqual(
+      SERIES_COLORS.slice(0, 3),
+    );
+  });
+
   it("should report zero shares when there are no tokens", () => {
     expect(
       describeSeries([{ key: "a", tokens: [0] }], (key) => key)[0].share,

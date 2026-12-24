@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@heroui/react";
+import { Segment } from "@heroui-pro/react/segment";
 
 interface UsageToggleOption<T extends string | number> {
   value: T;
@@ -16,8 +16,8 @@ interface UsageToggleProps<T extends string | number> {
 }
 
 /**
- * Small segmented switch for section-level views, styled like the heatmap's
- * year buttons: the active option is primary, the rest ghost.
+ * Small segmented switch for every view choice on the page.
+ * Neutral on purpose: on this page coral belongs to the data.
  */
 export function UsageToggle<T extends string | number>({
   label,
@@ -26,19 +26,22 @@ export function UsageToggle<T extends string | number>({
   onChange,
 }: Readonly<UsageToggleProps<T>>) {
   return (
-    <fieldset className="flex min-w-0 flex-wrap gap-2">
-      <legend className="sr-only">{label}</legend>
+    <Segment
+      aria-label={label}
+      className="w-fit"
+      onSelectionChange={(key) => {
+        const next = options.find((option) => option.value === key);
+        if (next) onChange(next.value);
+      }}
+      selectedKey={value}
+      size="sm"
+    >
       {options.map((option) => (
-        <Button
-          aria-pressed={option.value === value}
-          key={option.value}
-          onPress={() => onChange(option.value)}
-          size="sm"
-          variant={option.value === value ? "primary" : "ghost"}
-        >
+        <Segment.Item id={option.value} key={option.value}>
+          <Segment.Separator />
           {option.label}
-        </Button>
+        </Segment.Item>
       ))}
-    </fieldset>
+    </Segment>
   );
 }

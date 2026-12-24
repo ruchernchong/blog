@@ -1,13 +1,19 @@
 "use client";
 
-import { Button, cn } from "@heroui/react";
-import { INTENSITY_CLASSES } from "@workspace/usage";
+import { cn } from "@heroui/react";
+import {
+  INTENSITY_CLASSES,
+  INTENSITY_LABELS,
+  TOP_LEVEL_CLASS,
+} from "@workspace/usage/heatmap-intensity";
 import type { HeatmapLayout } from "@workspace/usage/heatmap-layout";
+import type { BestDay } from "@workspace/usage/types";
 import { useQueryState } from "nuqs";
 import { useEffect, useState } from "react";
 import { APP_LOCALE, APP_TIME_ZONE } from "@/constants/date-time";
 import { usageParsers } from "../searchParams";
 import { HeatmapGridClient } from "./heatmap-grid.client";
+import { UsageToggle } from "./usage-toggle.client";
 
 export interface HeatmapYear {
   /** Calendar year, e.g. "2026". */
@@ -16,6 +22,8 @@ export interface HeatmapYear {
 }
 
 interface UsageHeatmapClientProps {
+  /** All-time busiest day, marked in the year that contains it. */
+  bestDay: BestDay | null;
   /** Registry slug → display name, for the per-day model rows. */
   modelDisplayNames: Record<string, string>;
   /** Newest year first; each layout is precomputed server-side. */
@@ -45,6 +53,7 @@ interface UsageHeatmapViewProps extends UsageHeatmapClientProps {
 }
 
 function UsageHeatmapView({
+  bestDay,
   modelDisplayNames,
   years,
   selectedYear,
@@ -60,36 +69,52 @@ function UsageHeatmapView({
   return (
     <div className="flex flex-col gap-4">
       {years.length > 1 && (
-        <div className="flex flex-wrap gap-2">
-          {years.map((y) => (
-            <Button
-              key={y.year}
-              onPress={() => onSelectYear?.(y.year)}
-              size="sm"
-              variant={y.year === active.year ? "primary" : "ghost"}
-            >
-              {y.year}
-            </Button>
-          ))}
-        </div>
+        <UsageToggle
+          label="Year"
+          onChange={(year) => onSelectYear?.(year)}
+          options={years.map(({ year }) => ({ value: year, label: year }))}
+          value={active.year}
+        />
       )}
 
       <HeatmapGridClient
+        bestDay={bestDay}
         layout={active.layout}
         modelDisplayNames={modelDisplayNames}
         today={today}
+        year={active.year}
       />
 
-      <div className="flex items-center gap-2 text-muted text-xs">
-        <span>Less</span>
-        {INTENSITY_CLASSES.map((className) => (
-          <span
-            className={cn("size-3 rounded-sm", className)}
-            key={className}
-          />
+      <ul className="flex flex-wrap gap-4 text-muted text-xs">
+        {INTENSITY_CLASSES.map((className, level) => (
+          <li className="flex items-center gap-2" key={className}>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "size-3 rounded-sm",
+                className,
+                level === 4 && TOP_LEVEL_CLASS,
+              )}
+            />
+            {INTENSITY_LABELS[level]}
+          </li>
         ))}
-        <span>More</span>
-      </div>
+        {bestDay?.date.startsWith(active.year) && (
+          <li className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className={cn(
+                "grid size-3 place-items-center rounded-sm",
+                INTENSITY_CLASSES[4],
+                TOP_LEVEL_CLASS,
+              )}
+            >
+              <span className="size-1 rounded-full bg-background" />
+            </span>
+            Busiest day
+          </li>
+        )}
+      </ul>
     </div>
   );
 }

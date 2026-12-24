@@ -24,6 +24,15 @@ const compactCurrency = new Intl.NumberFormat("en-SG", {
   maximumFractionDigits: 1,
 });
 
+const wholePercent = new Intl.NumberFormat("en-SG", {
+  maximumFractionDigits: 0,
+  style: "percent",
+});
+
+/** Whole percentage; a used-but-tiny share is "<1%", as "0%" reads as unused. */
+export const formatShare = (share: number): string =>
+  share > 0 && share < 0.005 ? "<1%" : wholePercent.format(share);
+
 /** Compact token count, e.g. 3.22B, 628.5M, 12.3K. */
 export const formatTokens = (tokens: number): string =>
   compactNumber.format(tokens);
