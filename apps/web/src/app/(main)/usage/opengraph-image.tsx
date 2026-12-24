@@ -64,8 +64,6 @@ export default async function Image() {
     : {};
   const headline = buildUsageNarrativeParts({
     summary: profile.summary,
-    firstActiveDate:
-      profile.contributions.find((day) => day.totals.tokens > 0)?.date ?? null,
     topModel: favouriteModel
       ? truncate(modelDisplayNames[favouriteModel] ?? favouriteModel)
       : null,

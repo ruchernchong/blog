@@ -34,11 +34,17 @@ const contributions = [
 ];
 const bestDay = { date: "2025-03-12", cost: 1, tokens: 3 * BILLION };
 
+const highUsageDays = [
+  bestDay,
+  { date: "2025-03-05", cost: 1, tokens: BILLION },
+];
+
 const renderHeatmap = (searchParams = "?year=2025") =>
   render(
     <UsageHeatmap
       bestDay={bestDay}
       contributions={contributions}
+      highUsageDays={highUsageDays}
       modelDisplayNames={{}}
     />,
     { wrapper: withNuqsTestingAdapter({ searchParams }) },
@@ -55,7 +61,7 @@ describe("UsageHeatmap", () => {
         }),
       )
       .toBeInTheDocument();
-    const legend = screen.getByRole("list");
+    const legend = screen.getByRole("list").first();
     for (const label of ["None", "<100M", "100M+", "300M+", "1B+"]) {
       await expect.element(legend.getByText(label)).toBeInTheDocument();
     }
@@ -66,6 +72,7 @@ describe("UsageHeatmap", () => {
     const screen = await renderHeatmap();
     const swatches = screen
       .getByRole("list")
+      .first()
       .element()
       .querySelectorAll("li > span");
     const colours = [...swatches]
@@ -76,6 +83,18 @@ describe("UsageHeatmap", () => {
     // leaves the cells transparent.
     expect(colours).not.toContain("rgba(0, 0, 0, 0)");
     expect(new Set(colours).size).toBe(5);
+  });
+
+  it("should list every 1B+ day with its tokens, whatever the year", async () => {
+    const screen = await renderHeatmap("?year=2024");
+    const days = screen.getByRole("list", { name: "Days at 1B+ tokens" });
+
+    expect(
+      days
+        .getByRole("listitem")
+        .elements()
+        .map((day) => day.textContent),
+    ).toEqual(["12 Mar 20253B", "5 Mar 20251B"]);
   });
 
   it("should leave the busiest day out of other years", async () => {
@@ -158,6 +177,7 @@ describe("UsageHeatmap", () => {
     const line = svg?.parentElement?.querySelector<HTMLElement>("div");
     const topSwatch = screen
       .getByRole("list")
+      .first()
       .element()
       .querySelector("li:nth-child(5) > span");
 

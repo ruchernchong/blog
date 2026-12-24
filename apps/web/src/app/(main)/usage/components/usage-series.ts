@@ -21,23 +21,24 @@ export interface SeriesMeta {
   key: string;
   label: string;
   color: string;
-  /** Share of all tokens across every week, 0–1. */
+  /** Share of all tokens in the described weeks, 0–1. */
   share: number;
   /** Models or agents folded into this series, largest first. */
   members: { key: string; label: string }[];
 }
 
 /**
- * Label, colour and all-time share for each weekly series. Series arrive
- * ranked by all-time tokens with "Other" last, so a given dataset always maps
- * the same entity to the same colour.
+ * Label, colour and share for each weekly series, over its last `weekCount`
+ * weeks. Colours follow the order of the full series, whatever the range, so
+ * switching range never repaints an entity.
  */
 export function describeSeries(
   series: WeeklySeries[],
   labelOf: (key: string) => string,
+  weekCount = Number.POSITIVE_INFINITY,
 ): SeriesMeta[] {
   const totals = series.map((entry) =>
-    entry.tokens.reduce((sum, tokens) => sum + tokens, 0),
+    entry.tokens.slice(-weekCount).reduce((sum, tokens) => sum + tokens, 0),
   );
   const grandTotal = totals.reduce((sum, total) => sum + total, 0);
   let slot = 0;

@@ -762,7 +762,7 @@ function buildSummary(
   let maxCostInSingleDay = 0;
   let activeDays = 0;
   let bestDay: UsageSummary["bestDay"] = null;
-  let highUsageDays = 0;
+  const highUsageDays: UsageSummary["highUsageDays"] = [];
   let currentStreak = 0;
   let longestStreak = 0;
   let runningStreak = 0;
@@ -777,10 +777,13 @@ function buildSummary(
       runningStreak += 1;
       if (runningStreak > longestStreak) longestStreak = runningStreak;
       if (dayCost > maxCostInSingleDay) maxCostInSingleDay = dayCost;
-      if (day.totals.tokens >= HIGH_USAGE_TOKENS) highUsageDays += 1;
-      if (!bestDay || day.totals.tokens > bestDay.tokens) {
-        bestDay = { date: day.date, cost: dayCost, tokens: day.totals.tokens };
-      }
+      const standout = {
+        date: day.date,
+        cost: dayCost,
+        tokens: day.totals.tokens,
+      };
+      if (standout.tokens >= HIGH_USAGE_TOKENS) highUsageDays.push(standout);
+      if (!bestDay || standout.tokens > bestDay.tokens) bestDay = standout;
     } else {
       runningStreak = 0;
     }
@@ -801,7 +804,7 @@ function buildSummary(
     currentStreak,
     longestStreak,
     bestDay,
-    highUsageDays,
+    highUsageDays: highUsageDays.sort((a, b) => b.tokens - a.tokens),
     favouriteModel: byModel[0]?.key ?? null,
   };
 }
@@ -821,7 +824,7 @@ function emptyProfile(): UsageProfile {
       currentStreak: 0,
       longestStreak: 0,
       bestDay: null,
-      highUsageDays: 0,
+      highUsageDays: [],
       favouriteModel: null,
     },
     years: [],

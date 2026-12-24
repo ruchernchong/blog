@@ -16,7 +16,10 @@ const summary: UsageSummary = {
   currentStreak: 14,
   longestStreak: 30,
   bestDay: { date: "2026-12-24", cost: 2778, tokens: 5_470_000_000 },
-  highUsageDays: 16,
+  highUsageDays: [
+    { date: "2026-12-24", cost: 2778, tokens: 5_470_000_000 },
+    { date: "2026-08-02", cost: 890, tokens: 1_700_000_000 },
+  ],
   favouriteModel: "claude-opus",
 };
 
@@ -25,9 +28,8 @@ describe("UsageHero", () => {
     const screen = await render(
       <UsageHero
         narrative={[
-          { text: "Since March 2025: " },
           { text: "4.2B tokens", highlight: true },
-          { text: "." },
+          { text: " across 212 active days." },
         ]}
         summary={summary}
       />,
@@ -37,7 +39,7 @@ describe("UsageHero", () => {
       .element(screen.getByRole("heading", { level: 1, name: "Usage" }))
       .toBeInTheDocument();
     await expect
-      .element(screen.getByText("Since March 2025: 4.2B tokens."))
+      .element(screen.getByText("4.2B tokens across 212 active days."))
       .toBeInTheDocument();
     await expect
       .element(screen.getByText("4.2B tokens", { exact: true }))
@@ -66,7 +68,7 @@ describe("UsageHero", () => {
       .toBeInTheDocument();
     await expect.element(screen.getByText("1B+ token days")).toBeVisible();
     await expect
-      .element(screen.getByText("16", { exact: true }))
+      .element(screen.getByText("2", { exact: true }))
       .toBeInTheDocument();
     await expect
       .element(screen.getByText("Of 212 active days"))

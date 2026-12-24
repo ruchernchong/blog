@@ -45,7 +45,7 @@ export function UsageHero({
       : []),
     {
       label: `${formatTokens(HIGH_USAGE_TOKENS)}+ token days`,
-      value: formatNumber(highUsageDays),
+      value: formatNumber(highUsageDays.length),
       note: `Of ${formatNumber(activeDays)} active ${activeDays === 1 ? "day" : "days"}`,
     },
     {
@@ -64,7 +64,7 @@ export function UsageHero({
           </h1>
           {lastUpdated}
         </div>
-        <p className="max-w-5xl text-balance font-bold text-3xl tracking-tighter sm:text-5xl">
+        <p className="text-balance font-bold text-3xl tracking-tighter sm:text-5xl">
           {narrative ? streamNarrative(narrative) : "No usage recorded yet."}
         </p>
       </div>

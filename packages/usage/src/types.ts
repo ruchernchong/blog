@@ -86,7 +86,7 @@ export interface YearSummary {
 /** A day at or above this many tokens counts as a high-usage day. */
 export const HIGH_USAGE_TOKENS = 1_000_000_000;
 
-/** The single day with the most tokens. */
+/** A standout day: the busiest one, or one that reached 1B. */
 export interface BestDay {
   date: string;
   cost: number;
@@ -110,8 +110,8 @@ export interface UsageSummary {
   longestStreak: number;
   /** Day with the most tokens; the earliest one on a tie. */
   bestDay: BestDay | null;
-  /** Days with at least {@link HIGH_USAGE_TOKENS} tokens. */
-  highUsageDays: number;
+  /** Days with at least {@link HIGH_USAGE_TOKENS} tokens, biggest first. */
+  highUsageDays: BestDay[];
   favouriteModel: string | null;
 }
 

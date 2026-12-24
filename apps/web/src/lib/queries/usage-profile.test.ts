@@ -223,12 +223,12 @@ describe("getUsageProfile", () => {
       cost: 1,
       tokens: 504,
     });
-    expect(profile.summary.highUsageDays).toBe(0);
+    expect(profile.summary.highUsageDays).toEqual([]);
     expect(profile.effort?.classifiedSessionCount).toBe(2);
     expect(profile.lastUpdated).toBe("2026-01-09T00:00:00.000Z");
   });
 
-  it("should count days from 1B tokens and keep the earliest peak on a tie", async () => {
+  it("should list days from 1B tokens, biggest first, and keep the earliest peak on a tie", async () => {
     const billion = 1_000_000_000;
     mocks.batchResult = [
       [
@@ -250,7 +250,11 @@ describe("getUsageProfile", () => {
 
     const { contributions, summary } = await getUsageProfile();
 
-    expect(summary.highUsageDays).toBe(3);
+    expect(summary.highUsageDays.map((day) => day.date)).toEqual([
+      "2026-01-03",
+      "2026-01-04",
+      "2026-01-02",
+    ]);
     // The heatmap's top level marks exactly the days in that count.
     expect(contributions.map((day) => day.intensity)).toEqual([3, 4, 4, 4]);
     expect(summary.bestDay?.date).toBe("2026-01-03");

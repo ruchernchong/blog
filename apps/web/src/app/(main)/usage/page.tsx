@@ -16,6 +16,10 @@ import {
   UsageBreakdownFallback,
 } from "./components/usage-breakdown";
 import { UsageCacheEffort } from "./components/usage-cache-effort";
+import {
+  UsageDetails,
+  UsageDetailsFallback,
+} from "./components/usage-details.client";
 import { UsageHeatmap } from "./components/usage-heatmap";
 import { UsageHero } from "./components/usage-hero";
 import { UsageLastUpdated } from "./components/usage-last-updated";
@@ -65,8 +69,6 @@ export default async function UsagePage() {
 
   const narrative = buildUsageNarrativeParts({
     summary: profile.summary,
-    firstActiveDate:
-      profile.contributions.find((day) => day.totals.tokens > 0)?.date ?? null,
     topModel: profile.summary.favouriteModel
       ? (modelDisplayNames[profile.summary.favouriteModel] ??
         profile.summary.favouriteModel)
@@ -74,7 +76,39 @@ export default async function UsagePage() {
     topAgent: profile.byAgent[0]?.key ?? null,
   });
 
-  const breakdownViews = getBreakdownViews(profile);
+  const breakdownProps = {
+    providerDisplayNames,
+    modelDisplayNames,
+    openWeightModelIds,
+    title: "Explorer",
+    views: getBreakdownViews(profile),
+  };
+  const sections = {
+    stack: (
+      <UsageStackShift
+        modelDisplayNames={modelDisplayNames}
+        weeklyShare={profile.weeklyShare}
+      />
+    ),
+    cost: (
+      <UsageModelCosts
+        byModel={profile.byModel}
+        modelDisplayNames={modelDisplayNames}
+      />
+    ),
+    cache: (
+      <UsageCacheEffort
+        cacheSavings={profile.cacheSavings}
+        effort={profile.effort}
+        tokenMix={profile.tokenMix}
+      />
+    ),
+    explorer: (
+      <Suspense fallback={<UsageBreakdownFallback {...breakdownProps} />}>
+        <UsageBreakdown {...breakdownProps} />
+      </Suspense>
+    ),
+  };
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-12">
@@ -88,13 +122,14 @@ export default async function UsagePage() {
         summary={profile.summary}
       />
 
-      {/* The heatmap, period, stack-shift and breakdown sections read URL
+      {/* The heatmap, period and detail sections read URL
           state via nuqs, which uses useSearchParams; under Cache Components
           that must sit inside a Suspense boundary. Each boundary's fallback
           is the section's default view, so it is in the prerendered HTML. */}
       <UsageHeatmap
         bestDay={profile.summary.bestDay}
         contributions={profile.contributions}
+        highUsageDays={profile.summary.highUsageDays}
         modelDisplayNames={modelDisplayNames}
       />
 
@@ -103,40 +138,8 @@ export default async function UsagePage() {
         modelDisplayNames={modelDisplayNames}
       />
 
-      <UsageStackShift
-        modelDisplayNames={modelDisplayNames}
-        weeklyShare={profile.weeklyShare}
-      />
-
-      <UsageModelCosts
-        byModel={profile.byModel}
-        modelDisplayNames={modelDisplayNames}
-      />
-
-      <UsageCacheEffort
-        cacheSavings={profile.cacheSavings}
-        effort={profile.effort}
-        tokenMix={profile.tokenMix}
-      />
-
-      <Suspense
-        fallback={
-          <UsageBreakdownFallback
-            providerDisplayNames={providerDisplayNames}
-            modelDisplayNames={modelDisplayNames}
-            openWeightModelIds={openWeightModelIds}
-            title="Explorer"
-            views={breakdownViews}
-          />
-        }
-      >
-        <UsageBreakdown
-          providerDisplayNames={providerDisplayNames}
-          modelDisplayNames={modelDisplayNames}
-          openWeightModelIds={openWeightModelIds}
-          title="Explorer"
-          views={breakdownViews}
-        />
+      <Suspense fallback={<UsageDetailsFallback sections={sections} />}>
+        <UsageDetails sections={sections} />
       </Suspense>
 
       <Suspense>
