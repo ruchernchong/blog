@@ -23,7 +23,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -53,15 +53,9 @@ jobs:
 
           - name: Run Test
             env:
-              BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-              DATABASE_URL: ${{ secrets.DATABASE_URL }}
-              GH_ACCESS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-              GITHUB_CLIENT_ID: ${{ secrets.GH_CLIENT_ID }}
-              GITHUB_CLIENT_SECRET: ${{ secrets.GH_CLIENT_SECRET }}
-              GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
-              GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-              UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
-              UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+              # A dummy on purpose. neon() needs a valid URL on import, and loading the
+              # auth module tries to seed OAuth resources in whichever database this is.
+              DATABASE_URL: postgresql://user:pass@localhost.invalid/db
             run: |
               pnpm --filter @workspace/web exec playwright install --with-deps chromium
               pnpm test
@@ -87,7 +81,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: true # semantic-release pushes the release tag
@@ -123,7 +117,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ format('v{0}', needs.release.outputs.version) }}
           persist-credentials: false
