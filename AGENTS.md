@@ -34,6 +34,7 @@ Never bypass the minimum package release age or add `minimumReleaseAgeExclude`; 
 - `pnpm test` - Run all tests
 - `pnpm test:watch` - Run tests in watch mode
 - `pnpm --filter @workspace/web test <path>` - Run a specific web test file
+- `pnpm --filter @workspace/cli compare` - Compile the collector and check its rows against the installed one on real logs (dry runs); run it after changing a parser or upgrading Bun
 - Web tests use Vitest projects: `*.test.ts` run in `node`, `*.test.tsx` run in Chromium via Browser Mode (`vitest-browser-react`). First run needs `pnpm --filter @workspace/web exec playwright install chromium`
 
 ### Release
@@ -60,7 +61,8 @@ scheduling while usage ingestion continues. A queued workflow keeps its daily
 window even if execution ultimately fails after its step retries.
 
 - `pnpm usage:login` / `pnpm usage:measure` / `pnpm usage:ingest` - the `agent-usage`
-  CLI, a Rust collector (`apps/cli`), run via `turbo run @workspace/cli#…`. Parses Claude, Codex,
+  CLI, a TypeScript collector (`apps/cli`) compiled to one app with Bun 1.5, run from source via
+  `turbo run @workspace/cli#…`. Read `apps/cli/README.md` before changing it. Parses Claude, Codex,
   OpenCode, Cursor, and Grok on this machine. `ingest` POSTs daily rows with
   `costUsd: null` to `POST /api/usage/ingest`, which upserts them with that server's
   own `DATABASE_URL`, prices them, and schedules a model registry sync when a model id has
@@ -68,40 +70,40 @@ window even if execution ultimately fails after its step retries.
   `AGENT_USAGE_URL` (set to `https://blog.localhost/api/usage/ingest` in the local
   `.envrc`), defaulting to production. Login (OAuth, admin account) follows
   the same server. Production tokens live in the Keychain; each non-production server
-  keeps its own in a 0600 file in `~/.config/agent-usage` (ad-hoc signed rebuilds would
-  otherwise trigger a Keychain password prompt every time), so local and production
-  logins never mix. `keyring` is a macOS-only dependency: a build for any other platform
-  (Linux CI) keeps production tokens in a 0600 file too. `AGENT_USAGE_DRY_RUN=1` prints the payload
+  keeps its own in a 0600 file in `~/.config/agent-usage`, so local and production
+  logins never mix. Run from source it refuses production. `AGENT_USAGE_DRY_RUN=1` prints the payload
   without POSTing. Each install sends a `device` id (a hash of the Mac's LocalHostName, saved
   to `~/.config/agent-usage/device-id` on first use), and every row carries a hashed `session`
   id; the CLI POSTs in batches of 5,000 rows. It sends only rows that differ from what the
   server last acknowledged (a per-server `sent.json` ledger in `~/.config/agent-usage`, written
-  only after a 2xx), so an idle run makes no request; it sends everything on the first run,
+  only after a 2xx with `"ok": true`), so an idle run makes no request; it sends everything on the first run,
   once a day, after `auth logout`, and with `ingest --full`. `token_usage` is keyed per device and session,
   and `/usage` takes the largest copy of each session across devices before summing, so
   separate work on several Macs adds up while a session copied by Migration Assistant counts
   once. Rows with no session (older clients, and history from before sessions were sent) are
   weighed against that day's session total and the larger wins, which keeps days whose agent
   logs have since been pruned (Claude clears sessions after 30 days). Clients sending no
-  device store `null`, which the `NULLS NOT DISTINCT` key still dedupes. Commands (clap): `measure [--json]`, `ingest [--dry-run] [--url <URL>] [--full]`
+  device store `null`, which the `NULLS NOT DISTINCT` key still dedupes. Commands (`src/commands.ts`, which also drives help and completions): `measure [--json]`, `ingest [--dry-run] [--url <URL>] [--full]`
   (flags win over `AGENT_USAGE_DRY_RUN` / `AGENT_USAGE_URL`), `auth login|logout|status`
   (hidden `login`/`logout` aliases), `update [--check]` (self-update from the latest release),
-  and `completions <zsh|bash|fish>`; no subcommand
+  `uninstall [--yes]` and `completions <zsh|bash|fish>`; no subcommand
   prints help. The installed binary is production only. Releases are tags only
-  (no release commit), so `agent-usage-build.yml` stamps the release version into `Cargo.toml` and
-  `Cargo.lock` at build time. The committed version stays `0.0.0`, which a build from a checkout reports and which
+  (no release commit), so `agent-usage-build.yml` stamps the release version into
+  `apps/cli/package.json` at build time. The committed version stays `0.0.0`, which a build from a checkout reports and which
   shows no update notice. A release build prints a once-a-day notice to run
   `agent-usage update` in interactive terminals (`AGENT_USAGE_NO_UPDATE_CHECK=1` disables it). The CLI was
   renamed from `usage-ingest`: each `AGENT_USAGE_*` variable falls back to its legacy
-  `USAGE_INGEST_*` name when unset, and the Keychain item, client id file, and
-  LaunchAgent migrate on their own, so nobody signs in again. Install
+  `USAGE_INGEST_*` name when unset, and the Keychain item and client id file
+  migrate on their own, so nobody signs in again; the old LaunchAgent is removed by hand. Install
   (LaunchAgent): `curl -fsSL https://github.com/ruchernchong/blog/releases/latest/download/install.sh | bash`
   runs `apps/cli/macos/install.sh`, which pulls the prebuilt binary from the
   latest monorepo release (`ci.yml` runs `agent-usage-build.yml` after semantic-release
   and attaches the package and `install.sh`); the same script builds from source when run
   in a checkout.
   `agent-usage update` verifies the release package's SHA-256, swaps the binary in by
-  rename, and reruns the package's own `install.sh` to refresh the LaunchAgent. See
+  rename, and reruns the package's own
+  `install.sh` to refresh the LaunchAgent. Releases need Apple silicon and macOS 13; `install.sh`
+  gives any other Mac v1.67.0, the last Rust release. See
   README.md “Usage collector (macOS)” and `apps/cli/macos/INSTALL.md`.
 
 The `agent-usage` CLI sends daily session-level `effortRows` alongside token rows
@@ -305,7 +307,7 @@ apps/
 │   └── migrations/
 ├── mcp-worker/       # @workspace/mcp-worker Cloudflare Worker serving the MCP server
 ├── mcp-vercel/       # @workspace/mcp-vercel Hono app on Vercel serving the MCP server
-└── cli/              # @workspace/cli agent-usage Rust usage collector CLI (macOS)
+└── cli/              # @workspace/cli agent-usage usage collector CLI (macOS), compiled with Bun
 packages/
 ├── mcp/              # @workspace/mcp private MCP server package
 └── usage/            # @workspace/usage usage types, ingest schema, pricing, and aggregation helpers
