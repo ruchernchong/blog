@@ -76,7 +76,7 @@ Each row represents one daily aggregate for a specific `(date, agent, provider, 
 | `agent` | string | Coding tool that produced the logs, such as `claude`, `codex`, or `opencode`. |
 | `provider` | string | Inference provider that billed the usage, such as `anthropic`, `openai`, or `fireworks-ai`. |
 | `model` | string | Model identifier from the source log. |
-| `session` | string or `null` | Hashed session id, at most 64 characters. Optional; older clients send none. |
+| `session` | string or `null` | Hashed session id, at most 64 characters. Optional; older clients send none. A message must keep the same session on every send, or it is counted twice (see [Copied sessions](#copied-sessions)). |
 | `inputTokens` | non-negative integer | Input token count. |
 | `outputTokens` | non-negative integer | Output token count. |
 | `cacheReadTokens` | non-negative integer | Cache-read input token count. |
@@ -119,6 +119,10 @@ date + agent
 ```
 
 **Non-decreasing on conflict.** Both tables guard against prune erosion: a day is overwritten only when the incoming snapshot is more complete — larger `totalTokens` for tokens, or larger `classifiedSessionCount + unclassifiedSessionCount` for effort. At an equal session total, effort classifications can update when classified coverage does not decrease and either coverage or the level distribution changes. This allows active sessions to change their dominant effort and previously unknown sessions to become classified. Identical snapshots and smaller re-parses from pruned logs are ignored. The whole incoming row wins together.
+
+### Copied sessions
+
+Claude repeats earlier messages when a session is copied, such as by a fork. Count each message id once, and send it under one session for good. For messages from `2027-01-01T00:00:00Z`, the collector uses the `requestSessionId` on the repeated line, which names the original session. For earlier messages, and lines without that field, it uses the session of the first file it reads: `.claude/projects`, then `.config/claude/projects`, then Xcode's Claude folder, each walked folder by folder with names sorted by bytes. Any other client that sends the same logs must follow the same rule.
 
 ## Cache Revalidation
 

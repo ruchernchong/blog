@@ -34,6 +34,15 @@ const ROOTS = [
   "Library/Developer/Xcode/CodingAssistant/ClaudeAgentConfig/projects",
 ];
 const NEEDLES = [Buffer.from('"usage"')];
+/**
+ * A copied session (such as a fork) repeats earlier messages, and since November
+ * 2026 each repeat names the session it came from. For messages from this date
+ * that session is the owner, whichever file is read first and whichever files are
+ * still here. The server stores rows by session and never removes one, so earlier
+ * messages keep the old rule they were sent under, and moving this date would
+ * count the messages in between twice.
+ */
+const COPIES_NAME_OWNER_FROM = Date.UTC(2027, 0, 1);
 
 export function parseClaude(
   home: string,
@@ -120,6 +129,8 @@ function readLine(line: JsonObject, fileSession: string): FileEvent | null {
   const requestId = text(line.requestId);
   const uuid = text(line.uuid);
   const sessionId = text(line.sessionId);
+  // Undocumented, so any other type is ignored rather than losing the line.
+  const { requestSessionId } = line;
   const effort = text(line.effort);
   const perTurnEffort = text(line.perTurnEffort);
   const message = optionalObject(line.message);
@@ -140,6 +151,10 @@ function readLine(line: JsonObject, fileSession: string): FileEvent | null {
   if (!model || model === "<synthetic>") return null;
   const ts = parseTimestamp(timestamp);
   if (ts === null) return null;
+  const owner =
+    ts >= COPIES_NAME_OWNER_FROM && typeof requestSessionId === "string"
+      ? requestSessionId
+      : "";
   return {
     key: id || requestId || uuid || null,
     ts,
@@ -147,7 +162,7 @@ function readLine(line: JsonObject, fileSession: string): FileEvent | null {
     provider: "",
     model,
     // Subagent files carry their parent's sessionId, so they fold into it.
-    session: sessionId || fileSession,
+    session: owner || sessionId || fileSession,
     effort: normaliseEffort(perTurnEffort) ?? normaliseEffort(effort),
     tokens,
   };

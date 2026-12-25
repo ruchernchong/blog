@@ -27,7 +27,7 @@ export function stampOf(stat: BigIntStats): string {
 /**
  * Regular files under `root` whose name passes `accept`, sorted by the bytes of
  * their names within each folder. The order matters: the first file to log a Claude message owns
- * its session and date. Symlinks are not followed, and anything missing or
+ * its date and, unless a copy names its owner, its session. Symlinks are not followed, and anything missing or
  * unreadable is skipped, so one bad folder never stops the rest.
  */
 export function listFiles(
