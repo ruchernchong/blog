@@ -144,6 +144,8 @@ Optional environment variables:
 - `AGENT_USAGE_URL` overrides the endpoint (`agent-usage ingest --url <URL>` wins over it), e.g. `https://blog.localhost/api/usage/ingest` for the local dev server (defaults to `https://ruchern.dev/api/usage/ingest`). A value that is not an `http` or `https` URL stops every command, rather than falling back to production
 - `AGENT_USAGE_DRY_RUN=1` prints the payload without POSTing (same as `agent-usage ingest --dry-run`)
 
+`TZ` must be a timezone name, such as `Asia/Singapore` or `Etc/GMT-8`; collection stops when it is an offset such as `+08`, which JavaScript would read as UTC and use to put usage on the wrong day.
+
 Parsed logs are cached, so a run only reads files that changed since the last one. `agent-usage measure --no-cache` and `agent-usage ingest --no-cache` read every log file instead.
 
 `agent-usage auth status` shows the stored sign-in for the current server without a network call.
