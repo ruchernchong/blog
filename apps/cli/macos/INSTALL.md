@@ -101,16 +101,18 @@ with an error when it next has to renew the sign-in.
 
 The collector checks GitHub for a newer release at most once a day and prints
 `Run: agent-usage update` when one exists. The check only runs in an interactive
-terminal (never from the LaunchAgent), never after `completions`, `measure --json`
-or `update`; set `AGENT_USAGE_NO_UPDATE_CHECK=1` to turn it off.
+terminal (never from the LaunchAgent), never after `completions`, `measure --json`,
+`run`, `uninstall` or `update`; set `AGENT_USAGE_NO_UPDATE_CHECK=1` to turn it off.
 
 ## Commands
 
 ```zsh
-agent-usage measure [--json]                  # stats table, or JSON only
-agent-usage ingest [--dry-run] [--url <URL>] [--full]  # what the LaunchAgent runs
+agent-usage measure [--json] [--no-cache]     # stats table, or JSON only
+agent-usage ingest [--dry-run] [--url <URL>] [--full] [--no-cache]
+agent-usage run                               # what the LaunchAgent runs
 agent-usage auth login | logout | status
 agent-usage update [--check]                  # install the latest release
+agent-usage uninstall [--yes]                 # remove the LaunchAgent and binary
 agent-usage completions zsh > "${fpath[1]}/_agent-usage"   # or bash, fish
 ```
 

@@ -21,7 +21,9 @@ export interface FileEvent extends UsageEvent {
  * changed. A lost or wrong-version cache costs one full parse, nothing else.
  */
 export interface EventCache {
+  /** Returns new objects each time, because callers change them. */
   get(path: string, stamp: string): FileEvent[] | null;
+  /** Copies `events` before returning, because callers change them afterwards. */
   set(path: string, stamp: string, events: FileEvent[]): void;
   /** Saves new entries and drops files that were not asked for in this run. */
   close(): void;

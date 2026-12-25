@@ -19,6 +19,11 @@ The server never lowers a stored total and adds up sessions, so a wrong count, d
   from its cache), then the installed one again, all as dry runs. A row that both installed runs agree on must match
   exactly; one that grew in between must land between them. An effort day that changed must equal one of the two, so run
   it again if only today's effort mismatches. `warnings` counts what could not be read, and so was not compared.
+- A row is stored under its date, agent, provider, model, device and session. If any of these changes for usage already
+  sent, it is stored a second time. `packages/usage/src/providers.ts` decides the provider, so renaming one there does this
+  too.
+- Dates follow the Mac's current timezone, so changing it moves some of the usage still in the logs to another day, and
+  that usage is counted on both.
 
 ## How it works
 

@@ -151,11 +151,19 @@ describe("parseClaude", () => {
 
   it("should give a message in two files to the first file", () => {
     const home = tempHome();
-    writeLog(home, ".claude/projects/p/b.jsonl", [line({ message: "m" }, 9)]);
+    // The session, model and date are all part of the row's key on the server.
+    const later = line({ message: "m" }, 9, "2026-09-14T10:00:00Z");
+    later.message.model = "claude-opus-4-1";
+    writeLog(home, ".claude/projects/p/b.jsonl", [later]);
     writeLog(home, ".claude/projects/p/a.jsonl", [line({ message: "m" }, 5)]);
-    expect(claude(home).events.map((e) => [e.session, e.tokens.input])).toEqual(
-      [["a", 9]],
-    );
+    expect(
+      claude(home).events.map((e) => [
+        e.session,
+        e.model,
+        new Date(e.ts).toISOString(),
+        e.tokens.input,
+      ]),
+    ).toEqual([["a", "claude-sonnet-4-5", "2026-09-12T10:00:00.000Z", 9]]);
   });
 
   it("should prefer per-turn effort and take it from later streamed lines", () => {

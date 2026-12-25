@@ -83,11 +83,11 @@ window even if execution ultimately fails after its step retries.
   once. Rows with no session (older clients, and history from before sessions were sent) are
   weighed against that day's session total and the larger wins, which keeps days whose agent
   logs have since been pruned (Claude clears sessions after 30 days). Clients sending no
-  device store `null`, which the `NULLS NOT DISTINCT` key still dedupes. Commands (`src/commands.ts`, which also drives help and completions): `measure [--json]`, `ingest [--dry-run] [--url <URL>] [--full]`
+  device store `null`, which the `NULLS NOT DISTINCT` key still dedupes. Commands (`src/commands.ts`, which also drives help and completions): `measure [--json] [--no-cache]`, `run` (what the LaunchAgent runs), `ingest [--dry-run] [--url <URL>] [--full] [--no-cache]`
   (flags win over `AGENT_USAGE_DRY_RUN` / `AGENT_USAGE_URL`), `auth login|logout|status`
   (hidden `login`/`logout` aliases), `update [--check]` (self-update from the latest release),
   `uninstall [--yes]` and `completions <zsh|bash|fish>`; no subcommand
-  prints help. The installed binary is production only. Releases are tags only
+  prints help. The installed binary defaults to production. Releases are tags only
   (no release commit), so `agent-usage-build.yml` stamps the release version into
   `apps/cli/package.json` at build time. The committed version stays `0.0.0`, which a build from a checkout reports and which
   shows no update notice. A release build prints a once-a-day notice to run

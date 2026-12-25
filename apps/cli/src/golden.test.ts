@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { expect, it } from "vitest";
 import { collect } from "./collect.ts";
-import { NO_CACHE } from "./event-cache.ts";
+import { type EventCache, NO_CACHE, openEventCache } from "./event-cache.ts";
 import { opencodeDbPath } from "./opencode.ts";
 import {
   seedClaude,
@@ -179,8 +179,22 @@ it("should report every field as v1.66.6 did", () => {
   seedHome(home);
   const singapore = (ts: number) =>
     new Date(ts + 8 * 3_600_000).toISOString().slice(0, 10);
-  const { rows, effortRows } = collect(home, NO_CACHE, singapore);
-  expect({ rows, effortRows }).toEqual(
-    JSON.parse(readFileSync(GOLDEN, "utf8")),
-  );
+  const golden = JSON.parse(readFileSync(GOLDEN, "utf8"));
+  const check = (cache: EventCache) => {
+    const { rows, effortRows } = collect(home, cache, singapore);
+    cache.close();
+    expect({ rows, effortRows }).toEqual(golden);
+  };
+  check(NO_CACHE);
+  // Installed runs use the cache, so filling it and reading it back must agree.
+  const path = join(home, "cache/events.db");
+  check(openEventCache(path, "1"));
+  const filled = openEventCache(path, "1");
+  const missed: string[] = [];
+  check({
+    get: (file, stamp) => filled.get(file, stamp),
+    set: (file) => missed.push(file),
+    close: () => filled.close(),
+  });
+  expect(missed).toEqual([]);
 });
