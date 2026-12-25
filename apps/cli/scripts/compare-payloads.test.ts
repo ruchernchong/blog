@@ -46,6 +46,12 @@ it("should accept a growing row only between the two installed runs", () => {
   expect(compare([row(2)], [row(1)], [row(3)])).toEqual([0, 0, 1]);
 });
 
+it("should flag another cost in a growing row", () => {
+  const priced = { ...row(2), costUsd: "1" };
+  expect(compare([row(1)], [priced], [row(3)])).toEqual([0, 0, 1]);
+  expect(compare([], [priced], [row(3)])).toEqual([0, 0, 1]);
+});
+
 it("should flag any difference in a settled row", () => {
   expect(compare([row(1)], [row(2)], [row(1)])).toEqual([0, 0, 1]);
   expect(compare([row(1)], [], [row(1)])).toEqual([0, 0, 1]);

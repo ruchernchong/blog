@@ -1,7 +1,8 @@
+import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname } from "node:path";
-import { describe, expect, it } from "vitest";
+import { dirname, join } from "node:path";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { clientIdPath, ledgerPath, PRODUCTION_ORIGIN } from "./config.ts";
 import {
   bearerToken,
@@ -36,10 +37,12 @@ function write(path: string, value: string): void {
 
 /** An OAuth server that knows one client; `override` changes single answers. */
 async function oauthServer(
-  override: (request: FakeRequest) => FakeReply | undefined = () => undefined,
+  override: (
+    request: FakeRequest,
+  ) => FakeReply | undefined | Promise<FakeReply | undefined> = () => undefined,
 ) {
-  const server = await fakeServer((request) => {
-    const changed = override(request);
+  const server = await fakeServer(async (request) => {
+    const changed = await override(request);
     if (changed) return changed;
     switch (request.path) {
       case "/api/auth/oauth2/register":
@@ -310,17 +313,63 @@ describe("bearerToken", () => {
     });
   });
 
-  it("should refresh once when two runs start together", async () => {
-    const server = await oauthServer();
-    const context = fakeContext(server.origin);
-    await signIn(context, { expiryUnix: 0 });
-    const first = await bearerToken(context);
-    expect([first, await bearerToken(context)]).toEqual([
-      "new-access",
-      "new-access",
-    ]);
-    expect(server.to("/token")).toHaveLength(1);
-  });
+  // The lock uses Darwin's O_EXLOCK. Its wait blocks the whole process, so both
+  // runs need their own, apart from the server that answers them.
+  it.runIf(process.platform === "darwin")(
+    "should refresh once when two runs overlap",
+    async () => {
+      const overlap = Promise.withResolvers<void>();
+      let refreshes = 0;
+      const server = await oauthServer(async (request) => {
+        if (!request.path.endsWith("/token")) return undefined;
+        refreshes += 1;
+        const access = `access-${refreshes}`;
+        if (refreshes > 1) overlap.resolve();
+        // Answers only once the other run waits, or has asked for a token too.
+        await overlap.promise;
+        return json({
+          access_token: access,
+          refresh_token: "new-refresh",
+          expires_in: 600,
+        });
+      });
+      const context = fakeContext(server.origin);
+      await signIn(context, { expiryUnix: 0 });
+      const source = (name: string) =>
+        JSON.stringify(join(import.meta.dirname, name));
+      const script = `
+        import { createContext } from ${source("context.ts")};
+        import { NO_KEYCHAIN } from ${source("keychain.ts")};
+        import { bearerToken } from ${source("oauth.ts")};
+        const env = ${JSON.stringify(context.env)};
+        const context = createContext(env, undefined, NO_KEYCHAIN, console.log);
+        console.log("token " + (await bearerToken(context)));
+      `;
+      const run = () =>
+        new Promise<string | undefined>((resolve) => {
+          const child = spawn(
+            process.execPath,
+            process.versions.bun
+              ? ["-e", script]
+              : ["--input-type=module", "-e", script],
+            { stdio: ["ignore", "pipe", "inherit"] },
+          );
+          onTestFinished(() => void child.kill());
+          let output = "";
+          child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+            output += chunk;
+            if (output.includes("Waiting for another")) overlap.resolve();
+          });
+          child.on("close", () => resolve(/^token (.*)$/m.exec(output)?.[1]));
+        });
+      expect(await Promise.all([run(), run()])).toEqual([
+        "access-1",
+        "access-1",
+      ]);
+      expect(refreshes).toBe(1);
+      expect((await storedTokens(context))?.accessToken).toBe("access-1");
+    },
+  );
 
   it("should not use up the refresh token unless it can save the new one", async () => {
     const server = await oauthServer();

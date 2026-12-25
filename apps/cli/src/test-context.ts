@@ -81,7 +81,7 @@ export interface FakeReply {
 
 /** A local HTTP server that records requests, closed when the test ends. */
 export async function fakeServer(
-  answer: (request: FakeRequest) => FakeReply,
+  answer: (request: FakeRequest) => FakeReply | Promise<FakeReply>,
 ): Promise<{ origin: string; requests: FakeRequest[] }> {
   const requests: FakeRequest[] = [];
   const server = createServer(async (incoming, response) => {
@@ -96,7 +96,7 @@ export async function fakeServer(
       body: Buffer.concat(chunks).toString("utf8"),
     };
     requests.push(request);
-    const { status, body = "", headers = {} } = answer(request);
+    const { status, body = "", headers = {} } = await answer(request);
     response.writeHead(status, { connection: "close", ...headers });
     response.end(body);
   });

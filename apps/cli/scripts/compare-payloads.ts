@@ -103,6 +103,8 @@ function isBetween(
   row: UsageRow,
   high: UsageRow,
 ): boolean {
+  // The server prices rows, so a growing row's cost must not change either.
+  if (row.costUsd !== high.costUsd) return false;
   return COUNTS.every(
     (name) => (low?.[name] ?? 0) <= row[name] && row[name] <= high[name],
   );
