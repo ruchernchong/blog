@@ -106,12 +106,15 @@ jobs:
             # The payload follows a table.
             sed -n '/^{/,$p' "$work/output.txt" | jq -S '{rows, effortRows}' > "$work/actual.json"
             diff "$work/expected.json" "$work/actual.json"
-            [ -s "$HOME/Library/Caches/agent-usage/events.db" ]
           done
 
-          # What the LaunchAgent runs.
+          # What the LaunchAgent runs. A failed cache read falls back to the files,
+          # so rename a model in the cache alone and look for it in the rows.
+          sqlite3 "$HOME/Library/Caches/agent-usage/events.db" \
+            "UPDATE file SET data = replace(data, 'claude-opus-4-1', 'read-from-cache')"
           AGENT_USAGE_DRY_RUN=1 "$binary" run > "$work/output.txt"
           grep -q "end exit=0" "$work/output.txt"
+          grep -q '"model": "read-from-cache"' "$work/output.txt"
 
       - name: Package
         run: |
