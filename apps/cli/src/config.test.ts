@@ -22,18 +22,23 @@ it.each([
   [undefined, { AGENT_USAGE_URL: " https://b " }, "https://b"],
   [undefined, { AGENT_USAGE_URL: "  " }, production],
   [undefined, { USAGE_INGEST_URL: "https://c" }, "https://c"],
-  [
-    undefined,
-    { VERCEL_PROJECT_PRODUCTION_URL: "p.dev", VERCEL_URL: "v.app" },
-    "https://p.dev/api/usage/ingest",
-  ],
-  [
-    undefined,
-    { VERCEL_URL: "http://localhost:3000/" },
-    "http://localhost:3000/api/usage/ingest",
-  ],
+  [undefined, { VERCEL_URL: "v.app" }, production],
 ])("should resolve %j with %j", (url, env, want) => {
   expect(resolveEndpoint(url, env)).toBe(want);
+});
+
+it.each([
+  "blog.localhost",
+  "localhost:3000/api/usage/ingest",
+  "https://",
+  "ftp://a/x",
+])("should refuse %j rather than fall back to production", (value) => {
+  expect(() => resolveEndpoint(undefined, { AGENT_USAGE_URL: value })).toThrow(
+    `AGENT_USAGE_URL: '${value}' is not a URL`,
+  );
+  expect(() => resolveEndpoint(value, {})).toThrow(
+    `--url: '${value}' is not a URL`,
+  );
 });
 
 it("should prefer the new variable name, even when it is empty", () => {
@@ -52,7 +57,6 @@ it("should keep one ledger per server", () => {
   expect(path("http://localhost:3000/api")).toBe(
     `${dir}/sent.json@localhost:3000`,
   );
-  expect(path("not a url")).toBe(`${dir}/sent.json`);
 });
 
 it("should ignore a relative XDG_CONFIG_HOME", () => {
