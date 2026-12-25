@@ -1,5 +1,10 @@
 import { readFileSync } from "node:fs";
-import { type CollectResult, collect, formatTable } from "./collect.ts";
+import {
+  type CollectResult,
+  checkTimezone,
+  collect,
+  formatTable,
+} from "./collect.ts";
 import {
   helpFor,
   type Invocation,
@@ -160,22 +165,6 @@ function collectHome(env: Env, useCache: boolean): CollectResult {
  */
 function openCache(env: Env): EventCache {
   return BUILD ? openEventCache(cachePath(env), BUILD) : NO_CACHE;
-}
-
-/**
- * JavaScript only knows named timezones and quietly uses UTC for the other forms
- * TZ allows, such as "SGT-8" or a file path. That would put usage on the wrong
- * day, so stop instead.
- */
-function checkTimezone(zone: string | undefined): void {
-  if (!zone) return;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: zone.replace(/^:/, "") });
-  } catch {
-    throw new Error(
-      `TZ: '${zone}' is not a timezone name such as Asia/Singapore`,
-    );
-  }
 }
 
 function warn(message: string): void {

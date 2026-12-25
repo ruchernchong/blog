@@ -1,7 +1,13 @@
 import type { UsageRow } from "@workspace/usage/ingest";
 import { usageIngestSchema } from "@workspace/usage/ingest";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { collect, formatTable, localDate, shortHash } from "./collect.ts";
+import {
+  checkTimezone,
+  collect,
+  formatTable,
+  localDate,
+  shortHash,
+} from "./collect.ts";
 import { NO_CACHE } from "./event-cache.ts";
 import {
   seedClaude,
@@ -131,6 +137,29 @@ it("should bucket by the machine's own timezone", () => {
   process.env.TZ = "Asia/Singapore";
   expect(localDate(Date.UTC(2026, 11, 31, 15, 59, 59))).toBe("2026-12-31");
   expect(localDate(Date.UTC(2026, 11, 31, 16))).toBe("2027-01-01");
+});
+
+it.each([
+  undefined,
+  "",
+  "Asia/Singapore",
+  ":Asia/Singapore",
+  "Etc/GMT-8",
+])("should accept the timezone %j", (zone) => {
+  expect(() => checkTimezone(zone)).not.toThrow();
+});
+
+it.each([
+  "SGT-8",
+  "/etc/localtime",
+  "+08",
+  ":+08",
+  "+08:00",
+  "-0500",
+])("should refuse the timezone %j", (zone) => {
+  expect(() => checkTimezone(zone)).toThrow(
+    `TZ: '${zone}' is not a timezone name`,
+  );
 });
 
 it("should keep the hash that stored rows use", () => {
