@@ -166,6 +166,54 @@ describe("parseClaude", () => {
     ).toEqual([["a", "claude-sonnet-4-5", "2026-09-12T10:00:00.000Z", 9]]);
   });
 
+  describe("a copied message", () => {
+    const sent = (timestamp: string, extra = {}) => ({
+      ...line({ message: "m" }, 5, timestamp),
+      sessionId: "original",
+      ...extra,
+    });
+    const copy = (timestamp: string, requestSessionId: unknown) =>
+      sent(timestamp, { sessionId: "copy", requestSessionId });
+    const sessions = (home: string) =>
+      claude(home).events.map((e) => [e.session, e.tokens.input]);
+
+    it("should stay in its original session, even once that log is gone", () => {
+      const home = tempHome();
+      const time = "2027-01-01T00:00:00Z";
+      const original = writeLog(home, ".claude/projects/p/z.jsonl", [
+        sent(time),
+      ]);
+      expect(sessions(home)).toEqual([["original", 5]]);
+      // Its name sorts first, so it is read before the original.
+      writeLog(home, ".claude/projects/p/a.jsonl", [
+        copy(time, "original"),
+        {
+          ...copy(time, undefined),
+          message: { ...sent(time).message, id: "n" },
+        },
+      ]);
+      const both = [
+        ["original", 5],
+        ["copy", 5],
+      ];
+      expect(sessions(home)).toEqual(both);
+      rmSync(original);
+      expect(sessions(home)).toEqual(both);
+    });
+
+    it.each([
+      ["sent before 2027", "2026-12-31T23:59:59.999Z", "original"],
+      ["without an owner", "2027-01-01T00:00:00Z", undefined],
+      ["with an empty owner", "2027-01-01T00:00:00Z", ""],
+      ["with an unknown kind of owner", "2027-01-01T00:00:00Z", { id: 1 }],
+    ])("should go to the first file when %s", (_name, time, owner) => {
+      const home = tempHome();
+      writeLog(home, ".claude/projects/p/z.jsonl", [sent(time)]);
+      writeLog(home, ".claude/projects/p/a.jsonl", [copy(time, owner)]);
+      expect(sessions(home)).toEqual([["copy", 5]]);
+    });
+  });
+
   it("should prefer per-turn effort and take it from later streamed lines", () => {
     const home = tempHome();
     const effort = (

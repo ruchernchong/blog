@@ -22,6 +22,10 @@ The server never lowers a stored total and adds up sessions, so a wrong count, d
 - A row is stored under its date, agent, provider, model, device and session. If any of these changes for usage already
   sent, it is stored a second time. `packages/usage/src/providers.ts` decides the provider, so renaming one there does this
   too.
+- Claude repeats messages in copied sessions, such as forks. From 1 January 2027 (UTC) a repeat belongs to the session named
+  in its `requestSessionId`. Earlier messages, and repeats without that field, belong to the first file read, so a new copy
+  can still take them over and have them counted twice. Once this is released, never move that date. Every Mac must run a
+  build with this rule before then, because updating later re-labels messages it has already sent.
 - Dates follow the Mac's current timezone, so changing it moves some of the usage still in the logs to another day, and
   that usage is counted on both.
 

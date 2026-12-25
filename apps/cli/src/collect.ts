@@ -73,7 +73,8 @@ export function collect(
   // overwrites a row when the new total is larger, so ingesting what did parse
   // never erases what an earlier run stored. It can still add to it: when the
   // file that owns a Claude message is missing, the next file with that message
-  // takes it over, and the server then counts it under both sessions.
+  // takes it over, and the server then counts it under both sessions. Only messages
+  // from 2027 whose copies name their owner are safe from this; see `claude.ts`.
   for (const [name, run] of parsers) {
     const { stats, error } = run();
     if (error) result.warnings.push(`${name}: ${error}`);
