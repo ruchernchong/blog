@@ -56,7 +56,11 @@ export function resolveEndpoint(url: string | undefined, env: Env): string {
   const explicit = (url ?? envVar(env, "URL") ?? "").trim();
   if (!explicit) return `${PRODUCTION_ORIGIN}/api/usage/ingest`;
   if (!/^https?:\/\//i.test(explicit) || !URL.canParse(explicit)) {
-    const source = url === undefined ? "AGENT_USAGE_URL" : "--url";
+    const variable =
+      env.AGENT_USAGE_URL === undefined
+        ? "USAGE_INGEST_URL"
+        : "AGENT_USAGE_URL";
+    const source = url === undefined ? variable : "--url";
     throw new Error(
       `${source}: '${explicit}' is not a URL such as ${PRODUCTION_ORIGIN}/api/usage/ingest`,
     );

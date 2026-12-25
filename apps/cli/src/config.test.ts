@@ -36,9 +36,12 @@ it.each([
   expect(() => resolveEndpoint(undefined, { AGENT_USAGE_URL: value })).toThrow(
     `AGENT_USAGE_URL: '${value}' is not a URL`,
   );
-  expect(() => resolveEndpoint(value, {})).toThrow(
-    `--url: '${value}' is not a URL`,
+  expect(() => resolveEndpoint(undefined, { USAGE_INGEST_URL: value })).toThrow(
+    `USAGE_INGEST_URL: '${value}' is not a URL`,
   );
+  expect(() =>
+    resolveEndpoint(value, { AGENT_USAGE_URL: "https://a" }),
+  ).toThrow(`--url: '${value}' is not a URL`);
 });
 
 it("should prefer the new variable name, even when it is empty", () => {
