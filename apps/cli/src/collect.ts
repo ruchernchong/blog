@@ -27,6 +27,25 @@ export function localDate(ts: number): string {
   return `${year}-${month}-${day}`;
 }
 
+/**
+ * JavaScript only knows named timezones and quietly uses UTC for the other forms
+ * TZ allows, such as "SGT-8" or a file path. That would put usage on the wrong
+ * day, so stop instead. Offsets such as "+08" need their own check: `Intl` takes
+ * them, but `Date` reads them as UTC or ignores them.
+ */
+export function checkTimezone(zone: string | undefined): void {
+  if (!zone) return;
+  const name = zone.replace(/^:/, "");
+  try {
+    if (/^[+-]/.test(name)) throw new RangeError("an offset, not a name");
+    new Intl.DateTimeFormat("en", { timeZone: name });
+  } catch {
+    throw new Error(
+      `TZ: '${zone}' is not a timezone name such as Asia/Singapore`,
+    );
+  }
+}
+
 /** `dateOf` is injectable so tests can pin a timezone. */
 export function collect(
   home: string,

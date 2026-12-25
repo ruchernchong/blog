@@ -141,7 +141,7 @@ The CLI sends only what changed. It keeps a per-server ledger (`sent.json` in `~
 
 Optional environment variables:
 
-- `AGENT_USAGE_URL` overrides the endpoint (`agent-usage ingest --url <URL>` wins over it), e.g. `https://blog.localhost/api/usage/ingest` for the local dev server (defaults to `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`, then `https://ruchern.dev`)
+- `AGENT_USAGE_URL` overrides the endpoint (`agent-usage ingest --url <URL>` wins over it), e.g. `https://blog.localhost/api/usage/ingest` for the local dev server (defaults to `https://ruchern.dev/api/usage/ingest`). A value that is not an `http` or `https` URL stops every command, rather than falling back to production
 - `AGENT_USAGE_DRY_RUN=1` prints the payload without POSTing (same as `agent-usage ingest --dry-run`)
 
 Parsed logs are cached, so a run only reads files that changed since the last one. `agent-usage measure --no-cache` and `agent-usage ingest --no-cache` read every log file instead.

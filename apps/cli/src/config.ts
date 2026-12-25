@@ -47,23 +47,30 @@ export function envVar(env: Env, name: string): string | undefined {
   return env[`AGENT_USAGE_${name}`] ?? env[`USAGE_INGEST_${name}`];
 }
 
-/** Ingest endpoint from `--url`, then the environment; defaults to production. */
+/**
+ * Ingest endpoint from `--url`, then the environment; defaults to production. A
+ * value that is not a URL stops here, because the endpoint also decides whose
+ * sign-in is used or removed.
+ */
 export function resolveEndpoint(url: string | undefined, env: Env): string {
   const explicit = (url ?? envVar(env, "URL") ?? "").trim();
-  if (explicit) return explicit;
-  const host =
-    env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
-    env.VERCEL_URL?.trim() ||
-    PRODUCTION_ORIGIN;
-  const origin = /^https?:\/\//.test(host)
-    ? host.replace(/\/+$/, "")
-    : `https://${host}`;
-  return `${origin}/api/usage/ingest`;
+  if (!explicit) return `${PRODUCTION_ORIGIN}/api/usage/ingest`;
+  if (!/^https?:\/\//i.test(explicit) || !URL.canParse(explicit)) {
+    const variable =
+      env.AGENT_USAGE_URL === undefined
+        ? "USAGE_INGEST_URL"
+        : "AGENT_USAGE_URL";
+    const source = url === undefined ? variable : "--url";
+    throw new Error(
+      `${source}: '${explicit}' is not a URL such as ${PRODUCTION_ORIGIN}/api/usage/ingest`,
+    );
+  }
+  return explicit;
 }
 
 /** The server an endpoint belongs to, which login and ingest always share. */
 export function originOf(endpoint: string): string {
-  return URL.canParse(endpoint) ? new URL(endpoint).origin : PRODUCTION_ORIGIN;
+  return new URL(endpoint).origin;
 }
 
 /**

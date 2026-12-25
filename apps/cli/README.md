@@ -30,8 +30,8 @@ The server never lowers a stored total and adds up sessions, so a wrong count, d
 - **Parsed logs are cached** in `~/Library/Caches/agent-usage/events.db`, so a run only reads files that changed since the
   last one, plus Grok's small summary files. A new build ignores what older builds cached. `--no-cache` skips it.
 - **Lines without usage data are skipped** before parsing, and a line with a wrongly typed field is dropped.
-- **`TZ` must be a timezone name.** JavaScript reads forms such as `SGT-8` as UTC, which would put usage on the wrong day,
-  so the collector stops instead.
+- **`TZ` must be a timezone name.** JavaScript reads forms such as `SGT-8` or `+08` as UTC, which would put usage on the
+  wrong day, so the collector stops instead.
 - **Only rows the server says it took are recorded** in the ledger. A reply without `"ok": true`, or a redirect, is an
   error.
 - **`src/keychain.ts` and `src/handover.ts` depend on macOS behaviour that no test here can check.** After changing either,
