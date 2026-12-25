@@ -1,0 +1,469 @@
+{
+  "rows": [
+    {
+      "date": "2026-09-11",
+      "agent": "codex",
+      "provider": "openai",
+      "model": "unknown",
+      "session": "6f7fb7053f4cd659",
+      "inputTokens": 7,
+      "outputTokens": 3,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 10,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-09-12",
+      "agent": "claude",
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-5",
+      "session": "e80bf1d4be0af434",
+      "inputTokens": 100,
+      "outputTokens": 30,
+      "cacheReadTokens": 1000,
+      "cacheWriteTokens": 200,
+      "reasoningTokens": 20,
+      "totalTokens": 1350,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-09-12",
+      "agent": "codex",
+      "provider": "openai",
+      "model": "gpt-5-codex",
+      "session": "12cdf10710c3e671",
+      "inputTokens": 204,
+      "outputTokens": 102,
+      "cacheReadTokens": 800,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 200,
+      "totalTokens": 1306,
+      "costUsd": null,
+      "messages": 2
+    },
+    {
+      "date": "2026-09-13",
+      "agent": "claude",
+      "provider": "anthropic",
+      "model": "claude-opus-4-1",
+      "session": "e254aa5ab7f1bbf6",
+      "inputTokens": 1,
+      "outputTokens": 2,
+      "cacheReadTokens": 3,
+      "cacheWriteTokens": 4,
+      "reasoningTokens": 0,
+      "totalTokens": 10,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-09-13",
+      "agent": "claude",
+      "provider": "anthropic",
+      "model": "claude-sonnet-4-5",
+      "session": "e80bf1d4be0af434",
+      "inputTokens": 10,
+      "outputTokens": 5,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 15,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-09-13",
+      "agent": "codex",
+      "provider": "openai",
+      "model": "gpt-5-codex",
+      "session": "12cdf10710c3e671",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 10,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 4,
+      "totalTokens": 14,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-09-13",
+      "agent": "grok",
+      "provider": "xai",
+      "model": "grok-4.5",
+      "session": "70ca7491053f004f",
+      "inputTokens": 10,
+      "outputTokens": 5,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 15,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-09-13",
+      "agent": "grok",
+      "provider": "xai",
+      "model": "grok-4.6-build",
+      "session": "70ca7491053f004f",
+      "inputTokens": 1000,
+      "outputTokens": 100,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 1100,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-09-13",
+      "agent": "grok",
+      "provider": "xai",
+      "model": "grok-4.6-build",
+      "session": "a8c02c9480b2ca7b",
+      "inputTokens": 56450,
+      "outputTokens": 2477,
+      "cacheReadTokens": 265600,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 4439,
+      "totalTokens": 328966,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "claude",
+      "provider": "anthropic",
+      "model": "opus",
+      "session": "61e4272d3f95fa7e",
+      "inputTokens": 1,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 1,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "claude",
+      "provider": "anthropic",
+      "model": "opus",
+      "session": "808a15f40dbd68f4",
+      "inputTokens": 10,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 10,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "claude",
+      "provider": "anthropic",
+      "model": "opus",
+      "session": "c751a3956725d160",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 5,
+      "totalTokens": 5,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "claude",
+      "provider": "anthropic",
+      "model": "opus",
+      "session": "db5c72b9eacb5a8c",
+      "inputTokens": 3,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 3,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "claude",
+      "provider": "anthropic",
+      "model": "opus",
+      "session": "e1a31cdafddf2cc6",
+      "inputTokens": 0,
+      "outputTokens": 52,
+      "cacheReadTokens": 7,
+      "cacheWriteTokens": 9,
+      "reasoningTokens": 8,
+      "totalTokens": 76,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "codex",
+      "provider": "openai",
+      "model": "gpt-first",
+      "session": "0e83bed6bba33717",
+      "inputTokens": 3,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 3,
+      "costUsd": null,
+      "messages": 2
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "codex",
+      "provider": "openai",
+      "model": "gpt-last",
+      "session": "0e83bed6bba33717",
+      "inputTokens": 56,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 56,
+      "costUsd": null,
+      "messages": 3
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "codex",
+      "provider": "openai",
+      "model": "unknown",
+      "session": "3b6c0b93a2eeffa0",
+      "inputTokens": 5,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 5,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "cursor",
+      "provider": "cursor",
+      "model": "cursor-auto",
+      "session": "b1df02b996384be1",
+      "inputTokens": 1,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 1,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "cursor",
+      "provider": "xai",
+      "model": "grok-4",
+      "session": "10c82e82a94fd938",
+      "inputTokens": 0,
+      "outputTokens": 2,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 2,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "grok",
+      "provider": "xai",
+      "model": "grok-4",
+      "session": "55a00c050699f470",
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 5,
+      "cacheWriteTokens": 3,
+      "reasoningTokens": 5,
+      "totalTokens": 13,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "opencode",
+      "provider": "anthropic",
+      "model": "shared",
+      "session": "4459757c6f051b11",
+      "inputTokens": 1,
+      "outputTokens": 5,
+      "cacheReadTokens": 2,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 4,
+      "totalTokens": 12,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "opencode",
+      "provider": "openai",
+      "model": "shared",
+      "session": "4459757c6f051b11",
+      "inputTokens": 1,
+      "outputTokens": 5,
+      "cacheReadTokens": 2,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 4,
+      "totalTokens": 12,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "opencode",
+      "provider": "unknown",
+      "model": "unknown",
+      "session": null,
+      "inputTokens": 70,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 70,
+      "costUsd": null,
+      "messages": 1
+    },
+    {
+      "date": "2026-10-07",
+      "agent": "claude",
+      "provider": "anthropic",
+      "model": "opus",
+      "session": "61e4272d3f95fa7e",
+      "inputTokens": 100,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "reasoningTokens": 0,
+      "totalTokens": 100,
+      "costUsd": null,
+      "messages": 1
+    }
+  ],
+  "effortRows": [
+    {
+      "date": "2026-09-11",
+      "agent": "codex",
+      "levels": [],
+      "classifiedSessionCount": 0,
+      "unclassifiedSessionCount": 1
+    },
+    {
+      "date": "2026-09-12",
+      "agent": "claude",
+      "levels": [],
+      "classifiedSessionCount": 0,
+      "unclassifiedSessionCount": 1
+    },
+    {
+      "date": "2026-09-12",
+      "agent": "codex",
+      "levels": [],
+      "classifiedSessionCount": 0,
+      "unclassifiedSessionCount": 1
+    },
+    {
+      "date": "2026-09-13",
+      "agent": "claude",
+      "levels": [],
+      "classifiedSessionCount": 0,
+      "unclassifiedSessionCount": 2
+    },
+    {
+      "date": "2026-09-13",
+      "agent": "codex",
+      "levels": [],
+      "classifiedSessionCount": 0,
+      "unclassifiedSessionCount": 1
+    },
+    {
+      "date": "2026-09-13",
+      "agent": "grok",
+      "levels": [],
+      "classifiedSessionCount": 0,
+      "unclassifiedSessionCount": 2
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "claude",
+      "levels": [
+        {
+          "level": "high",
+          "sessionCount": 1
+        },
+        {
+          "level": "low",
+          "sessionCount": 1
+        }
+      ],
+      "classifiedSessionCount": 2,
+      "unclassifiedSessionCount": 3
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "codex",
+      "levels": [
+        {
+          "level": "high",
+          "sessionCount": 1
+        }
+      ],
+      "classifiedSessionCount": 1,
+      "unclassifiedSessionCount": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "cursor",
+      "levels": [],
+      "classifiedSessionCount": 0,
+      "unclassifiedSessionCount": 2
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "grok",
+      "levels": [],
+      "classifiedSessionCount": 0,
+      "unclassifiedSessionCount": 1
+    },
+    {
+      "date": "2026-10-05",
+      "agent": "opencode",
+      "levels": [],
+      "classifiedSessionCount": 0,
+      "unclassifiedSessionCount": 1
+    },
+    {
+      "date": "2026-10-07",
+      "agent": "claude",
+      "levels": [
+        {
+          "level": "low",
+          "sessionCount": 1
+        }
+      ],
+      "classifiedSessionCount": 1,
+      "unclassifiedSessionCount": 0
+    }
+  ]
+}

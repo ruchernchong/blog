@@ -1,13 +1,13 @@
 name: Agent Usage Build
 
-# Builds the macOS universal agent-usage package. ci.yml calls this after a
+# Builds the macOS agent-usage package. ci.yml calls this after a
 # semantic-release and uploads the result to that release; pull requests that
-# touch packaging run it as a build check.
+# touch the collector run it as a build check.
 on:
   workflow_call:
     inputs:
       version:
-        description: Release version whose tag is built and stamped into Cargo.toml
+        description: Release version whose tag is built and stamped into package.json
         type: string
         required: false
         default: ""
@@ -15,21 +15,24 @@ on:
     branches: [ main ]
     paths:
       - "apps/cli/**"
+      - "packages/usage/package.json"
+      - "packages/usage/src/**"
+      # They set the pnpm version and the install that this job runs.
+      - "package.json"
+      - "pnpm-workspace.yaml"
       - ".github/workflows/agent-usage-build.yml"
 
 permissions: { }
 
 jobs:
-  build:
-    name: Build (${{ matrix.target }})
+  package:
+    name: Package
+    # Apple silicon: Bun only compiles for the platform it runs on.
     runs-on: macos-latest
     permissions:
       contents: read
-    strategy:
-      matrix:
-        target: [ aarch64-apple-darwin, x86_64-apple-darwin ]
     env:
-      CARGO_INCREMENTAL: 0
+      VERSION: ${{ inputs.version }}
     defaults:
       run:
         working-directory: apps/cli
@@ -41,86 +44,49 @@ jobs:
           ref: ${{ inputs.version && format('v{0}', inputs.version) || '' }}
           persist-credentials: false
 
-      - name: Setup Rust
-        env:
-          TARGET: ${{ matrix.target }}
-        run: |
-          rustup toolchain install stable --profile minimal
-          rustup default stable
-          rustup target add "$TARGET"
-
-      - name: Cache Rust
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Setup pnpm and Bun
+        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
         with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-            apps/cli/target
-          key: ${{ runner.os }}-cargo-release-${{ matrix.target }}-${{ hashFiles('apps/cli/Cargo.lock') }}
-          restore-keys: ${{ runner.os }}-cargo-release-${{ matrix.target }}-
+          # `bun compile` is experimental, so upgrade on purpose and run
+          # `pnpm --filter @workspace/cli compare` with the new version first.
+          runtime: bun@1.5.0
+          install: false
 
-      # Releases are tags only, so the repository's Cargo.toml does not carry
-      # the release version. Stamp it before the build.
+      # Only the collector's own packages, so no HeroUI Pro token is needed.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts --no-runtime --filter "@workspace/cli..."
+
+      # Releases are tags only, so the repository's package.json does not carry
+      # the release version. Stamp it before compiling.
       - name: Set version
         if: inputs.version != ''
-        env:
-          VERSION: ${{ inputs.version }}
         run: |
-          perl -0pi -e 's/^version = "[^"]*"/version = "$ENV{VERSION}"/m' Cargo.toml
-          perl -0pi -e 's/(name = "agent-usage"\nversion = )"[^"]*"/$1"$ENV{VERSION}"/' Cargo.lock
-          grep -q "^version = \"$VERSION\"$" Cargo.toml
-          grep -A1 '^name = "agent-usage"$' Cargo.lock | grep -q "^version = \"$VERSION\"$"
+          perl -pi -e 's/^  "version": "[^"]*"/  "version": "$ENV{VERSION}"/' package.json
+          grep -q "^  \"version\": \"$VERSION\",$" package.json
 
-      - name: Build
-        env:
-          TARGET: ${{ matrix.target }}
-        run: cargo build --locked --release --target "$TARGET"
-
-      - name: Upload binary
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: agent-usage-${{ matrix.target }}
-          path: apps/cli/target/${{ matrix.target }}/release/agent-usage
-          if-no-files-found: error
-
-  package:
-    name: Package
-    needs: build
-    runs-on: macos-latest
-    permissions:
-      contents: read
-    defaults:
-      run:
-        working-directory: apps/cli
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ inputs.version && format('v{0}', inputs.version) || '' }}
-          persist-credentials: false
-          sparse-checkout: apps/cli/macos
-
-      - name: Download binaries
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with:
-          # Each binary lands in its own agent-usage-<target>/ folder.
-          pattern: agent-usage-*-apple-darwin
-          path: apps/cli/build
+      # Runs the tests on Bun first.
+      - name: Compile
+        run: pnpm run compile
 
       - name: Package
         run: |
-          dist=dist/agent-usage
-          mkdir -p "$dist/bin" "$dist/macos"
-          lipo -create -output "$dist/bin/agent-usage" \
-            build/agent-usage-aarch64-apple-darwin/agent-usage \
-            build/agent-usage-x86_64-apple-darwin/agent-usage
-          # Artifacts don't keep the executable bit.
-          chmod +x "$dist/bin/agent-usage"
-          lipo -info "$dist/bin/agent-usage"
-          HOME=$(mktemp -d) "$dist/bin/agent-usage" measure
-          cp macos/install.sh macos/dev.ruchern.agent-usage.plist "$dist/macos/"
-          tar -czf dist/agent-usage-macos.tar.gz -C dist agent-usage
+          binary=dist/agent-usage
+          codesign --verify --strict "$binary"
+          [[ "$(lipo -archs "$binary")" == arm64 ]]
+          [[ "$("$binary" --version)" == "agent-usage ${VERSION:-0.0.0}" ]]
+          HOME=$(mktemp -d) "$binary" measure
+
+          package=dist/package/agent-usage
+          mkdir -p "$package/bin" "$package/macos"
+          cp "$binary" "$package/bin/"
+          cp macos/install.sh macos/dev.ruchern.agent-usage.plist "$package/macos/"
+          tar -czf dist/agent-usage-macos.tar.gz -C dist/package agent-usage
           (cd dist && shasum -a 256 agent-usage-macos.tar.gz > agent-usage-macos.tar.gz.sha256)
+
+          # Installed copies refuse to download anything over 64 MiB.
+          size=$(stat -f %z dist/agent-usage-macos.tar.gz)
+          echo "Package is $size bytes"
+          ((size < 64 * 1024 * 1024))
 
       - name: Upload package
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

@@ -7,6 +7,10 @@
 # SHA-256, and runs the install.sh inside it. Run from the release package it
 # installs the prebuilt binary; run from a checkout it builds from source.
 #
+# Releases need Apple silicon and macOS 13. Any other Mac gets LEGACY_VERSION, the
+# last release that runs there, also when an older copy updates itself: it runs the
+# new package's install.sh after swapping the binary.
+#
 # AGENT_USAGE_VERSION=X.Y.Z pins a release instead of the latest.
 #
 # Runs under bash or zsh: agent-usage 1.51.0 runs the package's copy with zsh.
@@ -15,22 +19,31 @@ set -euo pipefail
 REPO=ruchernchong/blog
 ASSET=agent-usage-macos.tar.gz
 VERSION=${AGENT_USAGE_VERSION:-}
+LEGACY_VERSION=1.67.0
 LABEL=dev.ruchern.agent-usage
 TMP_DIR=
 # Read here, not inside a function: zsh sets $0 to the function name there.
 SCRIPT=${BASH_SOURCE[0]:-$0}
 
 fetch() {
-  curl --proto '=https' --tlsv1.2 -fsSL "$@"
+  curl --proto '=https' --tlsv1.2 --retry 3 -fsSL "$@"
 }
 
-# The directory holding bin/ (release package) or Cargo.toml (checkout), or
+supported() {
+  # Not `uname -m`, which says x86_64 under Rosetta.
+  [[ "$(/usr/sbin/sysctl -n hw.optional.arm64 2>/dev/null)" == 1 ]] || return 1
+  local release
+  release=$(sw_vers -productVersion)
+  [[ ${release%%.*} -ge 13 ]]
+}
+
+# The directory holding bin/ (release package) or package.json (checkout), or
 # nothing when the script was piped in and has no files beside it.
 local_root() {
   [[ -f $SCRIPT && -f $(dirname "$SCRIPT")/$LABEL.plist ]] || return 0
   local root
   root=$(cd "$(dirname "$SCRIPT")/.." && pwd)
-  if [[ -x $root/bin/agent-usage || -f $root/Cargo.toml ]]; then
+  if [[ -x $root/bin/agent-usage || -f $root/package.json ]]; then
     echo "$root"
   fi
 }
@@ -73,8 +86,8 @@ install_from() {
     install -S -m 755 "$root/bin/agent-usage" "$bin"
   else
     echo "Building $bin"
-    cargo build --release --manifest-path "$root/Cargo.toml"
-    install -S -m 755 "$root/target/release/agent-usage" "$bin"
+    (cd "$root" && pnpm run compile)
+    install -S -m 755 "$root/dist/agent-usage" "$bin"
   fi
 
   sed -e "s|__HOME__|$home_dir|g" -e "s|__BIN__|$bin|g" \
@@ -108,6 +121,17 @@ main() {
   if [[ "$(uname -s)" != Darwin ]]; then
     echo "agent-usage: macOS only" >&2
     exit 1
+  fi
+
+  # An explicit AGENT_USAGE_VERSION is taken at its word.
+  if [[ -z $VERSION ]] && ! supported; then
+    VERSION=$LEGACY_VERSION
+    echo "Newer releases need Apple silicon and macOS 13, so this installs $VERSION, the last one for this Mac."
+    echo "Set AGENT_USAGE_NO_UPDATE_CHECK=1 to stop its update notice."
+    echo "If this stops before it says Installed, agent-usage will not work until you run it again:"
+    echo "  curl -fsSL https://github.com/$REPO/releases/latest/download/install.sh | bash"
+    download_and_install
+    return
   fi
 
   local root

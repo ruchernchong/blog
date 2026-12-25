@@ -33,7 +33,7 @@ import {
  * One row per (date, agent, provider, model, device, session) — daily is the
  * finest time grain by design. Only the
  * calendar `date` is stored, never a time-of-day, so the data cannot reveal *when*
- * within a day work happened. The Rust collector (`pnpm usage:ingest`) parses
+ * within a day work happened. The `agent-usage` collector (`apps/cli`) parses
  * agent logs, folds them to these aggregates, and POSTs them to
  * `/api/usage/ingest`, which upserts on the composite key (idempotent
  * re-ingest) and prices them. The public `/usage` page only ever reads these rows.

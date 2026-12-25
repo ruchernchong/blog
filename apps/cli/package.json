@@ -1,10 +1,25 @@
 {
   "name": "@workspace/cli",
-  "version": "1.0.0",
+  "version": "0.0.0",
+  "type": "module",
   "private": true,
   "scripts": {
-    "login": "cargo run --release -- auth login",
-    "measure": "cargo run --release -- measure",
-    "ingest": "cargo run --release -- ingest"
+    "compare": "pnpm run compile && dist/agent-usage measure && node scripts/compare.ts",
+    "compile": "bun test && bun build --compile --aot --trim --define __AGENT_USAGE_BUILD__=\"'$(uuidgen)'\" --compile-exec-argv=--use-system-ca src/main.ts --outfile dist/agent-usage",
+    "ingest": "bun --use-system-ca src/main.ts ingest",
+    "lint": "biome check .",
+    "login": "bun --use-system-ca src/main.ts auth login",
+    "measure": "bun src/main.ts measure",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@workspace/usage": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "zod": "catalog:"
   }
 }

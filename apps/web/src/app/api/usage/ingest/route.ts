@@ -76,7 +76,7 @@ return 0`,
 /**
  * Ingest daily token-usage aggregates into *this* deployment's database.
  *
- * The Rust collector (`pnpm usage:ingest`) parses local agent logs (which only
+ * The `agent-usage` collector (`apps/cli`) parses local agent logs (which only
  * exist on the machine that ran the agents), folds them into daily rows, then
  * POSTs them here. Because the write happens server-side, production data is
  * ingested using the deployment's own `DATABASE_URL` — the prod connection

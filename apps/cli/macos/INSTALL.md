@@ -5,13 +5,17 @@ local Claude / Codex / OpenCode / Cursor / Grok logs and POST daily rows to `htt
 
 ## 1. Install and sign in
 
-On any Mac, without a checkout or Rust, install the universal binary from the
+On a Mac with Apple silicon and macOS 13 or later, install the app from the
 latest GitHub release of the monorepo. The script checks the SHA-256 before
 installing:
 
 ```zsh
 curl -fsSL https://github.com/ruchernchong/blog/releases/latest/download/install.sh | bash
 ```
+
+On an Intel Mac, or an older macOS, the same command installs v1.67.0, the last
+release that runs there. `agent-usage update` ends up on it too, so set
+`AGENT_USAGE_NO_UPDATE_CHECK=1` to stop its update notice.
 
 Pin a release with `AGENT_USAGE_VERSION=X.Y.Z` in front of `bash` (v1.51.0 or
 later; earlier releases only ship the `usage-ingest` package). To read the
@@ -22,8 +26,8 @@ curl -fsSLo install.sh https://github.com/ruchernchong/blog/releases/latest/down
 bash install.sh
 ```
 
-From a checkout, the same script builds from source instead (needs a **Rust
-toolchain**, via [rustup](https://rustup.rs) or `brew install rust`):
+From a checkout, the same script builds from source instead. That needs
+[Bun](https://bun.sh) 1.5 and a `pnpm install`:
 
 ```zsh
 bash apps/cli/macos/install.sh
@@ -85,11 +89,15 @@ launchctl print "gui/$(id -u)/dev.ruchern.agent-usage"
 
 To update, run `agent-usage update` (`--check` only reports the current and
 latest versions). It downloads the latest release package and its `.sha256`,
-aborts on a checksum mismatch, swaps the new binary in by rename, and then runs
-the package's own `install.sh` to refresh the plist and LaunchAgent.
-Running the `curl` line again works too. From a checkout, after parser changes,
-run `install.sh` again, then `auth login` only if Keychain prompts (same
-machine, same binary path, usually not).
+aborts on a checksum mismatch, checks that the new version starts, swaps it in by
+rename, and then runs the package's own `install.sh` to refresh the plist and
+LaunchAgent. It does not need a new sign-in.
+
+macOS does ask once when the new version did not come from `agent-usage update`
+(the `curl` line, or `install.sh` in a checkout), and on the first update from
+v1.67.0 or earlier. Run `agent-usage auth status` afterwards, type your login
+password and choose **Always Allow**. With a plain "Allow" the collector stops
+with an error when it next has to renew the sign-in.
 
 The collector checks GitHub for a newer release at most once a day and prints
 `Run: agent-usage update` when one exists. The check only runs in an interactive
@@ -145,14 +153,13 @@ agent-usage uninstall
 
 `uninstall` lists what it removes and asks before going ahead (`--yes` skips
 the prompt). It unloads the LaunchAgent and deletes its plist and the binary.
-Your Keychain sign-in, `~/.config/agent-usage` and
-`~/Library/Logs/agent-usage.log` are kept, so a reinstall picks up where it left
+Your Keychain sign-in, `~/.config/agent-usage`, `~/Library/Caches/agent-usage`
+and `~/Library/Logs/agent-usage.log` are kept, so a reinstall picks up where it left
 off; delete them by hand to remove everything.
 
 ## Releasing
 
 Nothing to do by hand. Whenever semantic-release publishes `vX.Y.Z` from
-`main`, `ci.yml` runs `agent-usage-build.yml`, which builds both architectures, merges them with `lipo`, and attaches
+`main`, `ci.yml` runs `agent-usage-build.yml`, which compiles the app and attaches
 `agent-usage-macos.tar.gz` plus its `.sha256` to that release, along with
-`install.sh`. The files land a few minutes after the release appears, so
-an install or `agent-usage update` in that window gets a 404.
+`install.sh`. The release stays a draft until its files are attached.

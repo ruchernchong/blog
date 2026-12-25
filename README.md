@@ -102,15 +102,15 @@ See [AGENTS.md](./AGENTS.md) for complete command reference including:
 
 ### Usage collector (macOS)
 
-The `agent-usage` CLI, a Rust binary, parses local Claude, Codex, OpenCode, Cursor, and Grok logs and POSTs daily
+The `agent-usage` CLI, a TypeScript app compiled with Bun, parses local Claude, Codex, OpenCode, Cursor, and Grok logs and POSTs daily
 token and session effort rows together to `https://ruchern.dev/api/usage/ingest`.
 Claude and Codex effort settings are read from the same logs as their tokens;
 sessions without recorded effort remain unclassified. Auth is OAuth (admin account).
 15-minute LaunchAgent optional.
 
-Install the prebuilt universal binary from the latest release
-(no checkout or Rust toolchain needed), or build from a checkout with
-`bash apps/cli/macos/install.sh` (needs Rust). Details:
+Install the prebuilt app from the latest release (Apple silicon, macOS 13 or later;
+older Macs get v1.67.0), or build from a checkout with
+`bash apps/cli/macos/install.sh` (needs Bun). Details:
 [apps/cli/macos/INSTALL.md](./apps/cli/macos/INSTALL.md)
 
 ```zsh
