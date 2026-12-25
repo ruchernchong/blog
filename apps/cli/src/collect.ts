@@ -51,8 +51,10 @@ export function collect(
     ["grok", () => parseGrok(home, emit)],
   ];
   // A failing parser (or file) is a warning, not a fatal error: the server only
-  // overwrites a row when the new total is larger, so ingesting the agents that
-  // did parse can never erase what an earlier complete run stored.
+  // overwrites a row when the new total is larger, so ingesting what did parse
+  // never erases what an earlier run stored. It can still add to it: when the
+  // file that owns a Claude message is missing, the next file with that message
+  // takes it over, and the server then counts it under both sessions.
   for (const [name, run] of parsers) {
     const { stats, error } = run();
     if (error) result.warnings.push(`${name}: ${error}`);

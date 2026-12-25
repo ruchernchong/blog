@@ -33,7 +33,11 @@ export interface ParserStats {
   reasoningTokens: number;
 }
 
-/** `stats` is null when the agent isn't on this machine. `error` can accompany stats. */
+/**
+ * `stats` is null when the agent isn't on this machine, or with an `error` when
+ * its parser stopped part-way and may already have emitted events. An `error`
+ * beside stats lists the files that could not be read.
+ */
 export interface Parsed {
   stats: ParserStats | null;
   error: string | null;
