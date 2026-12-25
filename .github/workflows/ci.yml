@@ -18,8 +18,6 @@ jobs:
     permissions:
       contents: read
       id-token: write # Turborepo Remote Cache token exchange
-    env:
-      HEROUI_AUTH_TOKEN: ${{ secrets.HEROUI_AUTH_TOKEN }}
 
     steps:
       - name: Checkout
@@ -30,6 +28,8 @@ jobs:
 
       - name: Setup
         uses: ./.github/actions/setup # zizmor: ignore[self-repository]
+        env:
+          HEROUI_AUTH_TOKEN: ${{ secrets.HEROUI_AUTH_TOKEN }}
 
       # Fork pull requests cannot request an OIDC token, so they run uncached.
       - name: Setup Turborepo Remote Cache
@@ -80,7 +80,6 @@ jobs:
       pull-requests: write
       id-token: write
     env:
-      HEROUI_AUTH_TOKEN: ${{ secrets.HEROUI_AUTH_TOKEN }}
       HUSKY: 0
     outputs:
       version: ${{ steps.release.outputs.version }}
@@ -94,6 +93,8 @@ jobs:
 
       - name: Setup
         uses: ./.github/actions/setup # zizmor: ignore[self-repository]
+        env:
+          HEROUI_AUTH_TOKEN: ${{ secrets.HEROUI_AUTH_TOKEN }}
 
       - name: Release
         id: release
