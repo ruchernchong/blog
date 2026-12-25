@@ -144,6 +144,8 @@ Optional environment variables:
 - `AGENT_USAGE_URL` overrides the endpoint (`agent-usage ingest --url <URL>` wins over it), e.g. `https://blog.localhost/api/usage/ingest` for the local dev server (defaults to `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL`, then `https://ruchern.dev`)
 - `AGENT_USAGE_DRY_RUN=1` prints the payload without POSTing (same as `agent-usage ingest --dry-run`)
 
+Parsed logs are cached, so a run only reads files that changed since the last one. `agent-usage measure --no-cache` and `agent-usage ingest --no-cache` read every log file instead.
+
 `agent-usage auth status` shows the stored sign-in for the current server without a network call.
 
 To install the prebuilt collector and its LaunchAgent on a Mac without a checkout:
@@ -151,6 +153,8 @@ To install the prebuilt collector and its LaunchAgent on a Mac without a checkou
 ```bash
 curl -fsSL https://github.com/ruchernchong/blog/releases/latest/download/install.sh | bash
 ```
+
+Releases need Apple silicon and macOS 13. On any other Mac the same command installs v1.67.0, the last release that runs there, and `agent-usage update` stays on it.
 
 `agent-usage update` installs the latest release in place after checking its SHA-256 (`--check` only reports the versions).
 
