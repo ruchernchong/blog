@@ -67,6 +67,9 @@ export default async function UsagePage() {
     modelDisplayNames,
     openWeightModelIds,
     title: "Explorer",
+    // As tall as the views beside it, for the chart under a short table.
+    className: "xl:h-full",
+    trendEnd: profile.contributions.at(-1)?.date ?? "",
     views: getBreakdownViews(profile),
   };
   return (
@@ -150,6 +153,8 @@ function getBreakdownViews(profile: UsageProfile): BreakdownView[] {
       label: "Agent",
       description: "Tokens and API-equivalent cost grouped by agent",
       rows: profile.byAgent,
+      // The stack chart's order, so an agent has one colour on the page.
+      seriesOrder: profile.weeklyShare.agents.map((series) => series.key),
     },
   ];
 }

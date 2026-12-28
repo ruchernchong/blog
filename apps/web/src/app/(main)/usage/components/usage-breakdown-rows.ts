@@ -1,6 +1,9 @@
 import { agentLabel } from "@workspace/usage/narrative";
 import { providerForAgent } from "@workspace/usage/providers";
 import type { Cost, UsageBreakdownRow } from "@workspace/usage/types";
+import { OTHER_SERIES_KEY } from "@workspace/usage/weekly-insights";
+import { addDays, format, parseISO } from "date-fns";
+import { OTHER_SERIES_COLOR, SERIES_COLORS } from "./usage-series";
 
 /**
  * Pure row logic for the usage Explorer, shared by the desktop DataGrid and
@@ -163,6 +166,63 @@ export function providerOptionsFor(
   return [...keys]
     .map((key) => ({ key, label: providerDisplayNames[key] ?? key }))
     .sort((a, b) => a.label.localeCompare(b.label));
+}
+
+export interface BreakdownTrend {
+  /** One entry a day, oldest first, with tokens under each series' key. */
+  days: ({ date: string } & Record<string, number | string>)[];
+  /** Series used in the window, in colour order. */
+  series: { key: string; label: string; color: string; tokens: number }[];
+}
+
+/**
+ * The shown rows' sparklines as one stacked chart. Colours go by a row's place
+ * in `seriesOrder` (the whole view by default), so filtering or sorting never
+ * repaints one. Rows past the last colour share one grey series, called "Other"
+ * once it holds several. Days without usage carry no value.
+ */
+export function buildBreakdownTrend(
+  shownRows: UsageBreakdownRow[],
+  view: { id: string; rows: UsageBreakdownRow[]; seriesOrder?: string[] },
+  names: BreakdownNames,
+  /** Day the sparklines end on (YYYY-MM-DD). */
+  lastDate: string,
+): BreakdownTrend {
+  const order = view.seriesOrder ?? view.rows.map((row) => row.key);
+  const slotOf = (row: UsageBreakdownRow) => {
+    const index = order.indexOf(row.key);
+    return index === -1 ? order.length : index;
+  };
+  const end = parseISO(lastDate);
+  const length = view.rows[0]?.sparkline.length ?? 0;
+  const days: BreakdownTrend["days"] = Array.from({ length }, (_, index) => ({
+    date: format(addDays(end, index - length + 1), "yyyy-MM-dd"),
+  }));
+  const series = new Map<string, BreakdownTrend["series"][number]>();
+
+  for (const row of [...shownRows].sort((a, b) => slotOf(a) - slotOf(b))) {
+    const tokens = row.sparkline.reduce((sum, value) => sum + value, 0);
+    if (tokens === 0) {
+      continue;
+    }
+    const color = SERIES_COLORS[slotOf(row)];
+    const key = color ? row.key : OTHER_SERIES_KEY;
+    const entry = series.get(key);
+    series.set(key, {
+      key,
+      label: entry ? "Other" : rowDisplayName(row, view.id, names),
+      color: color ?? OTHER_SERIES_COLOR,
+      tokens: (entry?.tokens ?? 0) + tokens,
+    });
+
+    for (const [day, value] of row.sparkline.entries()) {
+      if (value > 0) {
+        days[day][key] = Number(days[day][key] ?? 0) + value;
+      }
+    }
+  }
+
+  return { days, series: [...series.values()] };
 }
 
 /** A column visibility selection, as the DataGrid and menu report it. */

@@ -51,15 +51,31 @@ const rows = [
   row("dear", { tokens: 10, cost: 50 }),
 ];
 
+const sparkline = Array.from({ length: 90 }, () => 1_000_000);
+
 const renderExplorer = (searchParams = "", onUrlUpdate?: OnUrlUpdateFunction) =>
   render(
-    <UsageBreakdown
-      modelDisplayNames={{ gpt: "GPT", busy: "Busy", dear: "Dear" }}
-      openWeightModelIds={[]}
-      providerDisplayNames={{ openai: "OpenAI", opencode: "OpenCode" }}
-      title="Explorer"
-      views={[{ id: "model", label: "Model", description: "", rows }]}
-    />,
+    // The page's layout: the Explorer beside a taller section.
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1px" }}>
+      <UsageBreakdown
+        className="xl:h-full"
+        modelDisplayNames={{ gpt: "GPT", busy: "Busy", dear: "Dear" }}
+        openWeightModelIds={[]}
+        providerDisplayNames={{ openai: "OpenAI", opencode: "OpenCode" }}
+        title="Explorer"
+        trendEnd="2026-12-28"
+        views={[
+          { id: "model", label: "Model", description: "", rows },
+          {
+            id: "agent",
+            label: "Agent",
+            description: "",
+            rows: [row("claude", { sparkline }), row("codex", { sparkline })],
+          },
+        ]}
+      />
+      <div data-testid="beside" style={{ height: 1200 }} />
+    </div>,
     {
       wrapper: withNuqsTestingAdapter({
         hasMemory: true,
@@ -68,6 +84,9 @@ const renderExplorer = (searchParams = "", onUrlUpdate?: OnUrlUpdateFunction) =>
       }),
     },
   );
+
+const drawnBars = () =>
+  document.querySelectorAll(".recharts-bar-rectangle path");
 
 const textOf = (elements: Element[]) =>
   elements.map((element) => element.textContent?.trim() ?? "");
@@ -118,6 +137,47 @@ describe("UsageBreakdown", () => {
 
     // Unpriced models have no place in a cost ranking, so they go last.
     await expect.poll(names).toEqual(["Dear", "GPT", "Busy"]);
+  });
+
+  it("should chart the shown rows' last 90 days outside the model view", async () => {
+    const screen = await renderExplorer();
+    const legend = screen.getByRole("list", {
+      name: "Tokens in the last 90 days",
+    });
+    await expect.element(legend).not.toBeInTheDocument();
+
+    await screen.getByRole("radio", { name: "Agent" }).click();
+    await expect.element(legend).toHaveTextContent("Claude Code90MCodex90M");
+    await expect.poll(() => drawnBars().length).toBe(180);
+
+    await screen.getByRole("searchbox").fill("codex");
+    await expect.element(legend).not.toHaveTextContent("Claude Code");
+    await expect.element(legend).toHaveTextContent("Codex90M");
+    await expect.poll(() => drawnBars().length).toBe(90);
+
+    // Nothing matched is not the same as nothing used.
+    await screen.getByRole("searchbox").fill("nothing");
+    await expect.element(legend).not.toBeInTheDocument();
+  });
+
+  it("should fill the height beside it with the chart from xl only", async () => {
+    const screen = await renderExplorer("?view=agent");
+    await expect.poll(() => drawnBars().length).toBe(180);
+    const figure = screen.getByRole("figure", { name: "Tokens per day" });
+    const { bottom, height } = figure.element().getBoundingClientRect();
+    const beside = screen.getByTestId("beside").element();
+
+    // Taller than its minimum, and level but for the card's own padding.
+    expect(height).toBeGreaterThan(400);
+    const gap = beside.getBoundingClientRect().bottom - bottom;
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(40);
+    const plot = figure.element().querySelector(".recharts-surface");
+    expect(plot?.getBoundingClientRect().height).toBeCloseTo(height, 0);
+
+    await page.viewport(1279, 900);
+    await expect.poll(() => drawnBars().length).toBe(0);
+    await expect.element(figure).not.toBeInTheDocument();
   });
 
   it("should name each provider when a model is expanded", async () => {

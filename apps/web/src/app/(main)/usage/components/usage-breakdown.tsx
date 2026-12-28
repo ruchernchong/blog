@@ -43,6 +43,7 @@ import { ProviderLogo } from "./provider-logo";
 import { UsageBreakdownList } from "./usage-breakdown-list";
 import {
   type BreakdownNames,
+  buildBreakdownTrend,
   columnPreferenceAfterChange,
   compareRows,
   filterRows,
@@ -52,6 +53,7 @@ import {
   rowLogoProviders,
   rowProviders,
 } from "./usage-breakdown-rows";
+import { UsageBreakdownTrend } from "./usage-breakdown-trend";
 import { UsageModelProfileButton } from "./usage-model-profile-button";
 import { UsageSection } from "./usage-section";
 import { UsageSortControl } from "./usage-sort-control";
@@ -62,6 +64,8 @@ export interface BreakdownView {
   label: string;
   description: string;
   rows: UsageBreakdownRow[];
+  /** Row keys in colour order for the chart; the rows' own order by default. */
+  seriesOrder?: string[];
 }
 
 interface UsageBreakdownProps {
@@ -71,6 +75,8 @@ interface UsageBreakdownProps {
   /** Model ids with open weights, per the registry. */
   openWeightModelIds: string[];
   title: string;
+  /** Day the rows' sparklines end on (YYYY-MM-DD). */
+  trendEnd: string;
   views: BreakdownView[];
 }
 
@@ -621,6 +627,7 @@ function UsageBreakdownContent({
   modelDisplayNames,
   openWeightModelIds,
   title,
+  trendEnd,
   views,
   state: {
     view: selectedKey,
@@ -792,6 +799,15 @@ function UsageBreakdownContent({
     0,
   );
 
+  // The model list fills the column by itself; its other views are short.
+  const trend = useMemo(
+    () =>
+      active.id === "model" || sortedRows.length === 0
+        ? null
+        : buildBreakdownTrend(sortedRows, active, names, trendEnd),
+    [active, names, sortedRows, trendEnd],
+  );
+
   const columnOptions =
     active.id === "provider"
       ? HIDEABLE_COLUMNS.filter((column) => column.id !== "provider")
@@ -935,6 +951,12 @@ function UsageBreakdownContent({
           variant="primary"
         />
       </div>
+      {/* Only where other views sit beside the Explorer and leave a gap. */}
+      {trend && (
+        <div className="hidden grow xl:flex">
+          <UsageBreakdownTrend trend={trend} />
+        </div>
+      )}
       <Typography.Paragraph color="muted" size="xs">
         Token usage from Anthropic excludes Claude Design at this moment.
       </Typography.Paragraph>

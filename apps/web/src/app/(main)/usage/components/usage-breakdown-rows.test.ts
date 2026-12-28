@@ -1,6 +1,7 @@
 import type { UsageBreakdownRow } from "@workspace/usage/types";
 import { describe, expect, it } from "vitest";
 import {
+  buildBreakdownTrend,
   columnPreferenceAfterChange,
   compareRows,
   filterRows,
@@ -156,6 +157,66 @@ describe("providerOptionsFor", () => {
       { key: "opencode", label: "opencode" },
     ]);
     expect(providerOptionsFor(rows, "provider", {})).toEqual([]);
+  });
+});
+
+describe("buildBreakdownTrend", () => {
+  const used = (key: string, sparkline: number[]) => ({
+    ...row(key, [], 1, 0),
+    sparkline,
+  });
+  const build = (all: UsageBreakdownRow[], shown = all) =>
+    buildBreakdownTrend(shown, { id: "agent", rows: all }, names, "2026-03-01");
+
+  it("should date each day and leave out days and rows without usage", () => {
+    const { days, series } = build([
+      used("claude", [5, 0, 2]),
+      used("codex", [0, 0, 0]),
+    ]);
+
+    expect(days).toEqual([
+      { date: "2026-02-27", claude: 5 },
+      { date: "2026-02-28" },
+      { date: "2026-03-01", claude: 2 },
+    ]);
+    expect(series).toEqual([
+      expect.objectContaining({ label: "Claude Code", tokens: 7 }),
+    ]);
+  });
+
+  it("should keep each row's colour when others are filtered out", () => {
+    const all = [used("claude", [1]), used("codex", [1])];
+    const [, codex] = build(all).series;
+
+    expect(build(all, [all[1]]).series).toEqual([codex]);
+  });
+
+  it("should colour rows by the given order when there is one", () => {
+    const all = [used("claude", [1]), used("codex", [1])];
+    const { series } = buildBreakdownTrend(
+      all,
+      { id: "agent", rows: all, seriesOrder: ["codex", "claude"] },
+      names,
+      "2026-03-01",
+    );
+
+    expect(series.map(({ key, color }) => [key, color])).toEqual([
+      ["codex", "var(--series-1)"],
+      ["claude", "var(--series-2)"],
+    ]);
+  });
+
+  it("should fold rows past the last colour into Other", () => {
+    const all = Array.from({ length: 8 }, (_, index) =>
+      used(`agent-${index}`, [1]),
+    );
+    const { days, series } = build(all);
+
+    expect(series).toHaveLength(7);
+    expect(series.at(-1)).toMatchObject({ label: "Other", tokens: 2 });
+    expect(days[0][series[6].key]).toBe(2);
+    // On its own, a row past the last colour keeps its name.
+    expect(build(all, [all[7]]).series).toMatchObject([{ label: "agent-7" }]);
   });
 });
 
