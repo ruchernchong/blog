@@ -75,23 +75,24 @@ describe("UsageBreakdownList", () => {
       />,
     );
     await expect.element(screen.getByRole("button")).not.toBeInTheDocument();
-    // No logo stands in for the providers here, so they are spelt out.
+    // The logo is the agent's maker, so the providers it used are spelt out.
     await expect.element(screen.getByText("Anthropic")).toBeVisible();
     await expect
       .element(screen.getByText("Anthropic"))
       .not.toHaveClass("sr-only");
   });
 
-  it("should use raw keys outside the model view", async () => {
+  it("should name agents, and fall back to the key", async () => {
     const screen = await render(
       <UsageBreakdownList
         names={names}
         onOpenProfile={vi.fn()}
-        rows={[row]}
+        rows={[{ ...row, key: "claude" }, row]}
         viewId="agent"
       />,
     );
 
+    await expect.element(screen.getByText("Claude Code")).toBeInTheDocument();
     await expect.element(screen.getByText("opus")).toBeInTheDocument();
   });
 

@@ -6,6 +6,7 @@ import {
   filterRows,
   providerOptionsFor,
   rowDisplayName,
+  rowLogoProviders,
 } from "./usage-breakdown-rows";
 
 function row(
@@ -54,7 +55,27 @@ describe("rowDisplayName", () => {
     expect(rowDisplayName(row("openai", [], 1, 0), "provider", names)).toBe(
       "OpenAI",
     );
+    expect(rowDisplayName(row("claude", [], 1, 0), "agent", names)).toBe(
+      "Claude Code",
+    );
     expect(rowDisplayName(rows[0], "agent", names)).toBe("opus");
+  });
+});
+
+describe("rowLogoProviders", () => {
+  it("should show an agent's maker, not every provider it used", () => {
+    const logos = (agent: string) =>
+      rowLogoProviders(row(agent, ["openai", "fireworks-ai"], 1, 0), "agent");
+
+    expect(logos("claude")).toEqual(["anthropic"]);
+    expect(logos("opencode")).toEqual(["opencode"]);
+  });
+
+  it("should show the provider itself, and each provider of a model", () => {
+    expect(rowLogoProviders(row("openai", [], 1, 0), "provider")).toEqual([
+      "openai",
+    ]);
+    expect(rowLogoProviders(rows[1], "model")).toEqual(["openai", "opencode"]);
   });
 });
 
