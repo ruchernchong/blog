@@ -1,3 +1,5 @@
+import { agentLabel } from "@workspace/usage/narrative";
+import { providerForAgent } from "@workspace/usage/providers";
 import type { Cost, UsageBreakdownRow } from "@workspace/usage/types";
 
 /**
@@ -35,6 +37,17 @@ export function rowProviders(row: UsageBreakdownRow): string[] {
   return row.providers ?? (row.provider ? [row.provider] : []);
 }
 
+/** Providers whose logos stand for a row. An agent shows its maker's. */
+export function rowLogoProviders(
+  row: UsageBreakdownRow,
+  viewId: string,
+): string[] {
+  if (viewId === "agent") {
+    return [providerForAgent(row.key)];
+  }
+  return viewId === "provider" ? [row.key] : rowProviders(row);
+}
+
 export function rowDisplayName(
   row: UsageBreakdownRow,
   viewId: string,
@@ -45,6 +58,9 @@ export function rowDisplayName(
   }
   if (viewId === "model") {
     return modelDisplayNames[row.key] ?? row.key;
+  }
+  if (viewId === "agent") {
+    return agentLabel(row.key);
   }
   return row.key;
 }

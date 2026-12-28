@@ -12,6 +12,7 @@ import { ProviderLogo } from "./provider-logo";
 import {
   type BreakdownNames,
   rowDisplayName,
+  rowLogoProviders,
   rowProviders,
 } from "./usage-breakdown-rows";
 import { UsageModelProfileButton } from "./usage-model-profile-button";
@@ -62,13 +63,7 @@ export function UsageBreakdownList({
           return (
             <li className="flex flex-col gap-2 py-2" key={row.key}>
               <div className="flex items-center gap-2">
-                {viewId === "agent" ? null : (
-                  <ProviderLogo
-                    provider={
-                      viewId === "provider" ? row.key : rowProviders(row)[0]
-                    }
-                  />
-                )}
+                <ProviderLogo provider={rowLogoProviders(row, viewId)[0]} />
                 <div className="flex min-w-0 grow flex-col">
                   <span className="flex items-center gap-2">
                     <span className="truncate font-medium text-sm">{name}</span>

@@ -49,6 +49,7 @@ import {
   type ProviderOption,
   providerOptionsFor,
   rowDisplayName,
+  rowLogoProviders,
   rowProviders,
 } from "./usage-breakdown-rows";
 import { UsageModelProfileButton } from "./usage-model-profile-button";
@@ -222,14 +223,9 @@ function RowVisual({
   row: UsageBreakdownRow;
   viewId: string;
 }>) {
-  if (viewId === "agent") {
-    return null;
-  }
-
-  const providers = viewId === "provider" ? [row.key] : rowProviders(row);
   return (
     <span className="flex shrink-0 items-center gap-2">
-      {providers.map((provider) => (
+      {rowLogoProviders(row, viewId).map((provider) => (
         <ProviderLogo key={provider} provider={provider} />
       ))}
     </span>
