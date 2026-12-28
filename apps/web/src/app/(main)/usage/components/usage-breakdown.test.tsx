@@ -51,6 +51,8 @@ const rows = [
   row("dear", { tokens: 10, cost: 50 }),
 ];
 
+const sparkline = Array.from({ length: 90 }, () => 1_000_000);
+
 const renderExplorer = (searchParams = "", onUrlUpdate?: OnUrlUpdateFunction) =>
   render(
     <UsageBreakdown
@@ -58,7 +60,16 @@ const renderExplorer = (searchParams = "", onUrlUpdate?: OnUrlUpdateFunction) =>
       openWeightModelIds={[]}
       providerDisplayNames={{ openai: "OpenAI", opencode: "OpenCode" }}
       title="Explorer"
-      views={[{ id: "model", label: "Model", description: "", rows }]}
+      trendEnd="2026-12-28"
+      views={[
+        { id: "model", label: "Model", description: "", rows },
+        {
+          id: "agent",
+          label: "Agent",
+          description: "",
+          rows: [row("claude", { sparkline }), row("codex", { sparkline })],
+        },
+      ]}
     />,
     {
       wrapper: withNuqsTestingAdapter({
@@ -118,6 +129,28 @@ describe("UsageBreakdown", () => {
 
     // Unpriced models have no place in a cost ranking, so they go last.
     await expect.poll(names).toEqual(["Dear", "GPT", "Busy"]);
+  });
+
+  it("should chart the shown rows' last 90 days outside the model view", async () => {
+    const screen = await renderExplorer();
+    const legend = screen.getByRole("list", {
+      name: "Tokens in the last 90 days",
+    });
+    await expect.element(legend).not.toBeInTheDocument();
+
+    await screen.getByRole("radio", { name: "Agent" }).click();
+    await expect.element(legend).toHaveTextContent("Claude Code90MCodex90M");
+
+    await screen.getByRole("searchbox").fill("codex");
+    await expect.element(legend).not.toHaveTextContent("Claude Code");
+    await expect.element(legend).toHaveTextContent("Codex90M");
+    await expect
+      .element(screen.getByRole("figure", { name: "Tokens per day" }))
+      .toBeInTheDocument();
+
+    // Nothing matched is not the same as nothing used.
+    await screen.getByRole("searchbox").fill("nothing");
+    await expect.element(legend).not.toBeInTheDocument();
   });
 
   it("should name each provider when a model is expanded", async () => {

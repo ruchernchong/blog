@@ -34,6 +34,7 @@ export default defineConfig({
         optimizeDeps: {
           include: [
             "@heroui-pro/react/area-chart",
+            "@heroui-pro/react/bar-chart",
             "@heroui-pro/react/data-grid",
             "@heroui-pro/react/number-value",
             "@heroui-pro/react/segment",
