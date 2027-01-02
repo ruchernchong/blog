@@ -34,11 +34,11 @@ const contributions = [
 ];
 const bestDay = { date: "2025-03-12", cost: 1, tokens: 3 * BILLION };
 
-const renderHeatmap = (searchParams = "?year=2025") =>
+const renderHeatmap = (searchParams = "?year=2025", days = contributions) =>
   render(
     <UsageHeatmap
       bestDay={bestDay}
-      contributions={contributions}
+      contributions={days}
       highUsageDays={[]}
       modelDisplayNames={{}}
     />,
@@ -146,13 +146,20 @@ describe("UsageHeatmap", () => {
 
   it("should open on the last active day and fade the cut-off edges", async () => {
     await page.viewport(390, 844);
-    const screen = await renderHeatmap();
+    // Far enough into the year to start off screen, with empty weeks after it.
+    const screen = await renderHeatmap("?year=2025", [
+      ...contributions,
+      day("2025-09-10", 5_000_000),
+    ]);
     const scroller = screen.container.querySelector(
       "[data-slot=scroll-shadow]",
     ) as HTMLElement;
-    const lastActive = screen.getByRole("button", { name: /^12 Mar 2025/ });
+    const lastActive = screen.getByRole("button", { name: /^10 Sep 2025/ });
 
-    await expect.element(scroller).toHaveAttribute("data-right-scroll", "true");
+    await expect
+      .element(scroller)
+      .toHaveAttribute("data-left-right-scroll", "true");
+    expect(scroller.scrollLeft).toBeGreaterThan(0);
     const view = scroller.getBoundingClientRect();
     const cell = lastActive.element().getBoundingClientRect();
     expect(cell.left).toBeGreaterThanOrEqual(view.left);
