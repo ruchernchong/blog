@@ -4,9 +4,9 @@ import { type DayContribution, HIGH_USAGE_TOKENS } from "./types";
 /**
  * Intensity bucket (0…4) → cell colour for the contribution heatmap. Level 0 is
  * a faint neutral (`bg-default`, which adapts in dark mode) for empty/zero days;
- * levels 1–4 climb the coral `--chart-*` ramp (all derived from `--accent`),
- * each step further from the page surface. The ramp mirrors in dark mode, so
- * the busiest days are the darkest on light and the brightest on dark. Plain
+ * levels 1–4 are coral `--chart-*` steps (all derived from `--accent`), each
+ * darker than the last in both themes. The tokens mirror in dark mode, so the
+ * `dark:` classes run them in reverse to keep the busiest days darkest. Plain
  * module (no "use client") so both the server shell (legend) and the client
  * grid can import the array.
  *
@@ -15,10 +15,10 @@ import { type DayContribution, HIGH_USAGE_TOKENS } from "./types";
  */
 export const INTENSITY_CLASSES = [
   "bg-default",
-  "bg-[var(--chart-4)]",
-  "bg-[var(--chart-3)]",
-  "bg-[var(--chart-2)]",
-  "bg-[var(--chart-1)]",
+  "bg-[var(--chart-4)] dark:bg-[var(--chart-1)]",
+  "bg-[var(--chart-3)] dark:bg-[var(--chart-2)]",
+  "bg-[var(--chart-2)] dark:bg-[var(--chart-3)]",
+  "bg-[var(--chart-1)] dark:bg-[var(--chart-4)]",
 ] as const;
 
 /**

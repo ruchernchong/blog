@@ -101,7 +101,7 @@ export function UsageSkyline({
           )}
         />
         <path
-          className="fill-[var(--chart-1)]"
+          className="fill-[var(--chart-1)] dark:fill-[var(--chart-4)]"
           d={toBarPath(
             cells.map((cell) => (isHigh(cell) ? cell : blank)),
             scaleMax,
