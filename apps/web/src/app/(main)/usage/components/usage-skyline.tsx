@@ -113,8 +113,9 @@ export function UsageSkyline({
         className="pointer-events-none absolute inset-x-0 border-muted border-t border-dashed"
         style={{ top: `${100 - (HIGH_USAGE_TOKENS / scaleMax) * 100}%` }}
       >
-        {/* Above the line: below it is where most bars are. */}
-        <span className="sticky left-0 block w-fit -translate-y-full text-muted text-xs tabular-nums">
+        {/* Above the line: below it is where most bars are. Below `md`, where
+            the year scrolls, it sticks clear of the heatmap's edge fade. */}
+        <span className="sticky left-6 block w-fit -translate-y-full text-muted text-xs tabular-nums md:left-0">
           {formatTokens(HIGH_USAGE_TOKENS)}
         </span>
       </div>

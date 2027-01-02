@@ -2,7 +2,7 @@ import { intensityOf } from "@workspace/usage/heatmap-intensity";
 import type { DayContribution } from "@workspace/usage/types";
 import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 import { describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { UsageHeatmap } from "./usage-heatmap";
 
@@ -130,6 +130,33 @@ describe("UsageHeatmap", () => {
     // Nothing further that way, so focus stays put.
     await userEvent.keyboard("{ArrowLeft}");
     await expect.element(button(/^3 Mar 2025/)).toHaveFocus();
+  });
+
+  it("should fit a whole year on a portrait tablet", async () => {
+    await page.viewport(768, 1024);
+    const screen = await renderHeatmap();
+    const scroller = screen.container.querySelector<HTMLElement>(
+      "[data-slot=scroll-shadow]",
+    );
+    // The page's own gutters leave 736px of a 768px screen.
+    (scroller as HTMLElement).style.width = "736px";
+
+    expect(scroller?.scrollWidth).toBe(736);
+  });
+
+  it("should open on the last active day and fade the cut-off edges", async () => {
+    await page.viewport(390, 844);
+    const screen = await renderHeatmap();
+    const scroller = screen.container.querySelector(
+      "[data-slot=scroll-shadow]",
+    ) as HTMLElement;
+    const lastActive = screen.getByRole("button", { name: /^12 Mar 2025/ });
+
+    await expect.element(scroller).toHaveAttribute("data-right-scroll", "true");
+    const view = scroller.getBoundingClientRect();
+    const cell = lastActive.element().getBoundingClientRect();
+    expect(cell.left).toBeGreaterThanOrEqual(view.left);
+    expect(cell.right).toBeLessThanOrEqual(view.right);
   });
 
   it("should offer details only for days that can be selected", async () => {
