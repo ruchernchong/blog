@@ -1,12 +1,8 @@
 {
   "mcpServers": {
-    "blog-worker": {
-      "type": "http",
-      "url": "https://mcp.ruchern.dev/mcp"
-    },
     "blog-vercel": {
       "type": "http",
-      "url": "https://blog-dun-two-53.vercel.app/mcp"
+      "url": "https://mcp.ruchern.dev/mcp"
     },
     "heroui-pro": {
       "type": "http",

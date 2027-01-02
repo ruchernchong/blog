@@ -7,8 +7,7 @@ export const config: VercelConfig = {
   // Next to Neon (ap-southeast-1); Hobby allows a single region.
   regions: ["sin1"],
   fluid: true,
-  // Bun 1.4 (the Rust rewrite) instead of Node, to
-  // compare memory and cold starts with the Worker.
+  // Bun 1.4 (the Rust rewrite) instead of Node.
   bunVersion: "1.4.x",
   git: {
     deploymentEnabled: {

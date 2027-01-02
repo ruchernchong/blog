@@ -85,8 +85,7 @@ The provider issues tokens for these RFC 8707 resources. Each protected endpoint
 | --- | --- |
 | `https://ruchern.dev/api/auth` | `POST /api/usage/ingest` (the provider issuer) |
 | `https://ruchern.dev/api/mcp` | The MCP API at `/api/mcp` |
-| `https://mcp.ruchern.dev/mcp` | The MCP Worker |
-| `https://<project>.vercel.app/mcp` | The Vercel MCP server, only when `MCP_VERCEL_RESOURCE` is set |
+| `https://mcp.ruchern.dev/mcp` | The standalone MCP server |
 
 The examples below use `https://ruchern.dev/api/auth`.
 

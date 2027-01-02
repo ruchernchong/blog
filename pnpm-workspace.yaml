@@ -18,9 +18,6 @@ allowBuilds:
   msw: false
   protobufjs: false
   sharp: false
-  # Like esbuild, workerd ships its binary as an optional platform package; the
-  # install script only verifies it.
-  workerd: false
 
 catalog:
   "@types/node": 24.13.2

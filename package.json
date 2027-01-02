@@ -5,7 +5,6 @@
   "private": true,
   "scripts": {
     "dev": "turbo run @workspace/web#dev",
-    "dev:mcp-worker": "turbo run @workspace/mcp-worker#dev",
     "build": "turbo run build",
     "build:web": "turbo run @workspace/web#build",
     "build:analyze": "turbo run @workspace/web#build:analyze",

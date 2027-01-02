@@ -6,24 +6,15 @@ import { admin, jwt, lastLoginMethod, oAuthProxy } from "better-auth/plugins";
 import { bearer } from "better-auth/plugins/bearer";
 import {
   MCP_RESOURCE,
-  MCP_VERCEL_RESOURCE,
-  MCP_WORKER_RESOURCE,
+  MCP_SUBDOMAIN_RESOURCE,
   OAUTH_RESOURCE,
 } from "@/lib/api/oauth-protected-resource";
 import { redisSecondaryStorage } from "@/lib/redis-secondary-storage";
 import { db } from "@/schema";
 import * as authSchema from "@/schema/auth";
 
-/**
- * RFC 8707 resources the provider issues tokens for; the Vercel MCP server
- * only once its URL is configured.
- */
-const RESOURCES = [
-  OAUTH_RESOURCE,
-  MCP_RESOURCE,
-  MCP_WORKER_RESOURCE,
-  ...(MCP_VERCEL_RESOURCE ? [MCP_VERCEL_RESOURCE] : []),
-];
+/** RFC 8707 resources the provider issues tokens for. */
+const RESOURCES = [OAUTH_RESOURCE, MCP_RESOURCE, MCP_SUBDOMAIN_RESOURCE];
 
 /**
  * Better Auth configuration for the application.
@@ -93,10 +84,9 @@ export const auth = betterAuth({
       // table and links clients to it. Seed the MCP resource and let DCR
       // clients request/inherit it, otherwise authorize returns invalid_target
       // and tokens without a resource are opaque (not JWTs) so validateMcpAuth
-      // cannot verify them. The MCP Worker is a second resource: clients that
-      // connect to it request its URL, which becomes the token's `aud`; `/api/mcp`
-      // is a third for the same reason. The Vercel MCP server is a fourth when
-      // MCP_VERCEL_RESOURCE is set.
+      // cannot verify them. The server on mcp.ruchern.dev is a second resource:
+      // clients that connect to it request its URL, which becomes the token's
+      // `aud`; `/api/mcp` is a third for the same reason.
       resources: RESOURCES,
       clientRegistrationDefaultResources: RESOURCES,
       clientRegistrationAllowedResources: RESOURCES,
