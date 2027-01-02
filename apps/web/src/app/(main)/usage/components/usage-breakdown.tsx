@@ -8,6 +8,7 @@ import {
   Label,
   SearchField,
   Typography,
+  useIsHydrated,
 } from "@heroui/react";
 import { AreaChart } from "@heroui-pro/react/area-chart";
 import {
@@ -777,6 +778,9 @@ function UsageBreakdownContent({
     [visibleColumns, sort],
   );
 
+  // React Aria leaves `aria-sort` off on Android, which the server cannot know,
+  // so sorting starts after hydration to keep the first render the same.
+  const isHydrated = useIsHydrated();
   const columns = useMemo(
     () =>
       getColumns({
@@ -784,14 +788,26 @@ function UsageBreakdownContent({
         onOpenProfile,
         openWeightModelIds: openWeightModelIdSet,
         view: active,
-      }).filter(
-        (column) =>
-          column.id === "key" ||
-          column.id === "profile" ||
-          shownColumns === "all" ||
-          shownColumns.has(column.id),
-      ),
-    [active, names, onOpenProfile, openWeightModelIdSet, shownColumns],
+      })
+        .filter(
+          (column) =>
+            column.id === "key" ||
+            column.id === "profile" ||
+            shownColumns === "all" ||
+            shownColumns.has(column.id),
+        )
+        .map((column) => ({
+          ...column,
+          allowsSorting: isHydrated && column.allowsSorting,
+        })),
+    [
+      active,
+      isHydrated,
+      names,
+      onOpenProfile,
+      openWeightModelIdSet,
+      shownColumns,
+    ],
   );
 
   const gridMinWidth = columns.reduce(
