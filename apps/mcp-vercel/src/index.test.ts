@@ -26,11 +26,9 @@ vi.mock("@workspace/mcp/revalidate-tags", () => ({
   revalidateTags: vi.fn(),
 }));
 
-// The real challenge module reads BETTER_AUTH_URL and MCP_VERCEL_RESOURCE
-// when it loads.
+// The real challenge module reads BETTER_AUTH_URL when it loads.
 vi.hoisted(() => {
   process.env.BETTER_AUTH_URL = "https://auth.test";
-  process.env.MCP_VERCEL_RESOURCE = "https://vercel.test/mcp";
 });
 
 vi.mock("./auth", () => ({
@@ -180,7 +178,7 @@ describe("MCP Vercel server", () => {
 
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual({
-        resource: "https://vercel.test/mcp",
+        resource: "https://mcp.ruchern.dev/mcp",
         authorization_servers: ["https://auth.test/api/auth"],
         jwks_uri: "https://auth.test/api/auth/jwks",
         scopes_supported: [

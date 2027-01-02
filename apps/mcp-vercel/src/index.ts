@@ -6,7 +6,7 @@ import { endTime, startTime, timing, wrapTime } from "hono/timing";
 import {
   bearerChallenge,
   MCP_SCOPE,
-  MCP_VERCEL_RESOURCE,
+  MCP_SUBDOMAIN_RESOURCE,
   PROTECTED_RESOURCE_METADATA_PATH,
   protectedResourceMetadata,
 } from "@/lib/api/oauth-protected-resource";
@@ -19,9 +19,9 @@ const RESOURCE_METADATA_PATH = `${PROTECTED_RESOURCE_METADATA_PATH}/mcp`;
  * The web app's document with this server's own URL as `resource`, which MCP
  * clients require to cover the server URL and then request as the audience.
  */
-const vercelResourceMetadata = {
+const subdomainResourceMetadata = {
   ...protectedResourceMetadata,
-  resource: MCP_VERCEL_RESOURCE,
+  resource: MCP_SUBDOMAIN_RESOURCE,
 };
 
 /**
@@ -119,12 +119,7 @@ app.notFound((c) => c.json({ error: "Not found" }, 404));
 // The path-suffixed document for `/mcp` and the root one, for clients that
 // only try the root.
 for (const path of [PROTECTED_RESOURCE_METADATA_PATH, RESOURCE_METADATA_PATH]) {
-  app.get(path, (c) =>
-    // No resource to publish until the project's URL is configured.
-    MCP_VERCEL_RESOURCE
-      ? c.json(vercelResourceMetadata)
-      : c.json({ error: "Not configured" }, 503),
-  );
+  app.get(path, (c) => c.json(subdomainResourceMetadata));
 }
 
 app.get("/health", (c) => c.json({ status: "ok", service: "mcp-blog" }));

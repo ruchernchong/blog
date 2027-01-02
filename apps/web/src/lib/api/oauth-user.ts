@@ -48,7 +48,7 @@ async function isOAuthClientActive(clientId: string): Promise<boolean> {
 
 /**
  * Loads the owning user for a verified access token payload. It imports
- * neither Next.js nor Better Auth, so the MCP Worker shares it.
+ * neither Next.js nor Better Auth, so the standalone MCP server shares it.
  */
 export async function resolveOAuthUser(
   token: string,

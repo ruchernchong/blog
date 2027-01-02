@@ -12,7 +12,7 @@ Both endpoints serve the same tools and data over Streamable HTTP, in stateless 
 | Endpoint | Host |
 | --- | --- |
 | `https://ruchern.dev/api/mcp` | The Next.js app on Vercel |
-| `https://mcp.ruchern.dev/mcp` | A Cloudflare Worker |
+| `https://mcp.ruchern.dev/mcp` | A standalone server on Vercel |
 
 Health checks need no token: `GET https://ruchern.dev/api/mcp/health` and `GET https://mcp.ruchern.dev/health`.
 

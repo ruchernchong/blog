@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { AUTH_ERROR } from "@/constants/auth-error-ids";
 import {
-  MCP_VERCEL_RESOURCE,
+  MCP_SUBDOMAIN_RESOURCE,
   OAUTH_RESOURCE,
 } from "@/lib/api/oauth-protected-resource";
 import { type McpAuthResult, resolveOAuthUser } from "@/lib/api/oauth-user";
@@ -34,9 +34,6 @@ export async function validateMcpAuth(
   if (!authHeader?.startsWith("Bearer ")) {
     return null;
   }
-  // Unset until the Vercel project exists: reject every token rather than
-  // verify against no audience or fall back to the provider's own.
-  if (!MCP_VERCEL_RESOURCE) return null;
   const token = authHeader.slice("Bearer ".length);
 
   try {
@@ -44,7 +41,7 @@ export async function validateMcpAuth(
     // token's `aud`; the provider still signs as its issuer (BASE_URL +
     // /api/auth), not the bare origin.
     const { payload } = await jwtVerify(token, jwks, {
-      audience: MCP_VERCEL_RESOURCE,
+      audience: MCP_SUBDOMAIN_RESOURCE,
       issuer: OAUTH_RESOURCE,
     });
 

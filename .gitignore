@@ -28,7 +28,6 @@ coverage/
 # Caches
 .cache/
 .turbo/
-.wrangler/
 apps/cli/target/
 
 # Misc

@@ -23,17 +23,9 @@ vi.mock("@/schema", () => {
   };
 });
 
-// A mutable holder so one test can unset the resource; auth.ts reads the
-// binding at call time, so the getter sees the current value.
-const resource = vi.hoisted(() => ({
-  value: "https://vercel.test/mcp" as string | undefined,
-}));
-
 vi.mock("@/lib/api/oauth-protected-resource", () => ({
   OAUTH_RESOURCE: "https://auth.test/api/auth",
-  get MCP_VERCEL_RESOURCE() {
-    return resource.value;
-  },
+  MCP_SUBDOMAIN_RESOURCE: "https://vercel.test/mcp",
 }));
 
 vi.mock("@/lib/logger", () => ({ logWarning: vi.fn() }));
@@ -74,7 +66,6 @@ describe("validateMcpAuth", () => {
   beforeEach(() => {
     mockJwtVerify.mockReset().mockRejectedValue(new Error("invalid token"));
     mockLimit.mockReset().mockResolvedValue([]);
-    resource.value = "https://vercel.test/mcp";
   });
 
   it("should fetch the JWKS from the provider", () => {
@@ -89,15 +80,6 @@ describe("validateMcpAuth", () => {
 
   it("should return null when verification fails", async () => {
     expect(await validateMcpAuth(makeRequest("Bearer bad"))).toBeNull();
-  });
-
-  it("should return null without verifying when MCP_VERCEL_RESOURCE is unset", async () => {
-    resource.value = undefined;
-    verifiedPayload({ sub: "user-1", scope: "mcp" });
-    mockLimit.mockResolvedValueOnce([adminRow]);
-
-    expect(await validateMcpAuth(makeRequest("Bearer good"))).toBeNull();
-    expect(mockJwtVerify).not.toHaveBeenCalled();
   });
 
   it("should verify the Vercel audience and the provider issuer", async () => {

@@ -22,7 +22,6 @@
     "apps/cli": {
       "ignoreBinaries": ["uuidgen"]
     },
-    "apps/mcp-worker": {},
     "apps/mcp-vercel": {},
     "apps/web": {
       "entry": [
