@@ -43,6 +43,7 @@ export default defineConfig({
             "nuqs",
             "nuqs/adapters/testing",
             "nuqs/server",
+            "react-dom/server",
           ],
         },
         test: {

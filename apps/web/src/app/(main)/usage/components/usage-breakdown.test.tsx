@@ -3,10 +3,11 @@ import {
   type OnUrlUpdateFunction,
   withNuqsTestingAdapter,
 } from "nuqs/adapters/testing";
+import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { UsageBreakdown } from "./usage-breakdown";
+import { UsageBreakdown, UsageBreakdownFallback } from "./usage-breakdown";
 
 function row(
   key: string,
@@ -95,6 +96,27 @@ describe("UsageBreakdown", () => {
   // The grid replaces the two-line rows from `lg`.
   beforeEach(async () => {
     await page.viewport(1280, 900);
+  });
+
+  it("should leave aria-sort out of the server HTML", async () => {
+    // Android never sets it, so sending it would fail to hydrate there.
+    const html = renderToString(
+      <UsageBreakdownFallback
+        modelDisplayNames={{}}
+        openWeightModelIds={[]}
+        providerDisplayNames={{}}
+        title="Explorer"
+        trendEnd="2026-12-28"
+        views={[{ id: "model", label: "Model", description: "", rows }]}
+      />,
+    );
+    expect(html).toContain('role="columnheader"');
+    expect(html).not.toContain("aria-sort");
+
+    const screen = await renderExplorer();
+    await expect
+      .element(screen.getByRole("columnheader", { name: /^Tokens/ }))
+      .toHaveAttribute("aria-sort", "descending");
   });
 
   it("should open a model's profile through the URL", async () => {
