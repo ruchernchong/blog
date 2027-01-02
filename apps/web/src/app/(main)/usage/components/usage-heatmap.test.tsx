@@ -2,7 +2,7 @@ import { intensityOf } from "@workspace/usage/heatmap-intensity";
 import type { DayContribution } from "@workspace/usage/types";
 import { withNuqsTestingAdapter } from "nuqs/adapters/testing";
 import { describe, expect, it } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { UsageHeatmap } from "./usage-heatmap";
 
@@ -34,11 +34,11 @@ const contributions = [
 ];
 const bestDay = { date: "2025-03-12", cost: 1, tokens: 3 * BILLION };
 
-const renderHeatmap = (searchParams = "?year=2025") =>
+const renderHeatmap = (searchParams = "?year=2025", days = contributions) =>
   render(
     <UsageHeatmap
       bestDay={bestDay}
-      contributions={contributions}
+      contributions={days}
       highUsageDays={[]}
       modelDisplayNames={{}}
     />,
@@ -80,7 +80,7 @@ describe("UsageHeatmap", () => {
     expect(new Set(colours).size).toBe(5);
   });
 
-  it("should outline 1B+ days and no others", async () => {
+  it("should outline the busiest day and no others", async () => {
     const screen = await renderHeatmap();
     const outlined = screen
       .getByRole("group", { name: /Active days in 2025/ })
@@ -89,7 +89,7 @@ describe("UsageHeatmap", () => {
       .filter((day) => getComputedStyle(day).boxShadow !== "none")
       .map((day) => (day as HTMLElement).dataset.date);
 
-    expect(outlined).toEqual(["2025-03-05", "2025-03-12"]);
+    expect(outlined).toEqual(["2025-03-12"]);
   });
 
   it("should leave the busiest day out of other years", async () => {
@@ -130,6 +130,40 @@ describe("UsageHeatmap", () => {
     // Nothing further that way, so focus stays put.
     await userEvent.keyboard("{ArrowLeft}");
     await expect.element(button(/^3 Mar 2025/)).toHaveFocus();
+  });
+
+  it("should fit a whole year on a portrait tablet", async () => {
+    await page.viewport(744, 1133);
+    const screen = await renderHeatmap();
+    const scroller = screen.container.querySelector<HTMLElement>(
+      "[data-slot=scroll-shadow]",
+    );
+    // An iPad mini is 744px wide, where the page container leaves 608px.
+    (scroller as HTMLElement).style.width = "608px";
+
+    expect(scroller?.scrollWidth).toBe(608);
+  });
+
+  it("should open on the last active day and fade the cut-off edges", async () => {
+    await page.viewport(390, 844);
+    // Far enough into the year to start off screen, with empty weeks after it.
+    const screen = await renderHeatmap("?year=2025", [
+      ...contributions,
+      day("2025-09-10", 5_000_000),
+    ]);
+    const scroller = screen.container.querySelector(
+      "[data-slot=scroll-shadow]",
+    ) as HTMLElement;
+    const lastActive = screen.getByRole("button", { name: /^10 Sep 2025/ });
+
+    await expect
+      .element(scroller)
+      .toHaveAttribute("data-left-right-scroll", "true");
+    expect(scroller.scrollLeft).toBeGreaterThan(0);
+    const view = scroller.getBoundingClientRect();
+    const cell = lastActive.element().getBoundingClientRect();
+    expect(cell.left).toBeGreaterThanOrEqual(view.left);
+    expect(cell.right).toBeLessThanOrEqual(view.right);
   });
 
   it("should offer details only for days that can be selected", async () => {
