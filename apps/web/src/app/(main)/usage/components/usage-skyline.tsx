@@ -69,9 +69,9 @@ export function UsageSkyline({
   const isLabelBefore = bestPosition > 50;
 
   return (
-    // The 4px pull matches the heatmap's trailing column gap, which its last
+    // The pull matches the heatmap's trailing column gap, which its last
     // week does not have, so the slots line up with the columns.
-    <div aria-hidden="true" className="relative -mr-1 h-40">
+    <div aria-hidden="true" className="relative -mr-(--heatmap-gap) h-40">
       <svg
         className="size-full"
         onPointerLeave={() => onHover(null)}
@@ -113,9 +113,9 @@ export function UsageSkyline({
         className="pointer-events-none absolute inset-x-0 border-muted border-t border-dashed"
         style={{ top: `${100 - (HIGH_USAGE_TOKENS / scaleMax) * 100}%` }}
       >
-        {/* Above the line: below it is where most bars are. Below `md`, where
+        {/* Above the line: below it is where most bars are. Below `sm`, where
             the year scrolls, it sticks clear of the heatmap's edge fade. */}
-        <span className="sticky left-6 block w-fit -translate-y-full text-muted text-xs tabular-nums md:left-0">
+        <span className="sticky left-6 block w-fit -translate-y-full text-muted text-xs tabular-nums sm:left-0">
           {formatTokens(HIGH_USAGE_TOKENS)}
         </span>
       </div>

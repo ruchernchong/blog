@@ -14,8 +14,8 @@ import {
   formatTokens,
 } from "@workspace/usage/format";
 import {
+  BUSIEST_DAY_CLASS,
   INTENSITY_CLASSES,
-  TOP_LEVEL_CLASS,
 } from "@workspace/usage/heatmap-intensity";
 import type {
   HeatmapCell,
@@ -172,14 +172,13 @@ export function HeatmapGridClient({
 
   // One stretchable column per week so the grid fills its container's full
   // width; cells stay square via `aspect-square`. The floor matters more than
-  // the ceiling: with 53 columns and a 4px gap, `minmax(0, …)` leaves the gaps
-  // eating three quarters of a phone's width and collapses cells to ~1px, far
-  // too small to press. Below the floor the grid scrolls instead of shrinking.
+  // the ceiling: with 53 columns, `minmax(0, …)` lets the gaps eat most of a
+  // phone's width and collapses cells until they are far too small to press. Below the floor the grid scrolls instead of shrinking.
   // The floor itself comes from `--heatmap-cell` so it can differ by breakpoint.
   const columns = `repeat(${weeks.length}, minmax(var(--heatmap-cell), 1fr))`;
   // The same floor for the whole stack. The grids would overflow to it on their
   // own, but the skyline has no columns to hold it open.
-  const minWidth = `calc(${weeks.length} * (var(--heatmap-cell) + 0.25rem) - 0.25rem)`;
+  const minWidth = `calc(${weeks.length} * (var(--heatmap-cell) + var(--heatmap-gap)) - var(--heatmap-gap))`;
 
   return (
     <div className="flex w-full flex-col gap-2">
@@ -191,12 +190,13 @@ export function HeatmapGridClient({
 
           A thumb needs more than a cursor does, so phones get the larger floor
           and scroll. From `sm` up the floor is the largest that still fits a
-          whole year on a portrait tablet (768px).
+          whole year in the `sm` container (608px), and the gap narrows so
+          the small cells read as one surface rather than separate dots.
 
           The fade shows that more weeks are off that edge. Its solid strip for
           a scrollbar is cut to the padding, so the bottom row fades too. */}
       <ScrollShadow
-        className="p-1.5 [--heatmap-cell:20px] [--scroll-shadow-scrollbar-size:0.375rem] sm:[--heatmap-cell:9px]"
+        className="p-1.5 [--heatmap-cell:20px] [--heatmap-gap:4px] [--scroll-shadow-scrollbar-size:0.375rem] sm:[--heatmap-cell:9px] sm:[--heatmap-gap:2px]"
         orientation="horizontal"
         ref={scrollerRef}
         size={EDGE_FADE}
@@ -211,7 +211,7 @@ export function HeatmapGridClient({
 
           {/* Month labels: one slot per week column, label at its start column. */}
           <div
-            className="grid gap-1 text-muted text-xs"
+            className="grid gap-(--heatmap-gap) text-muted text-xs"
             style={{ gridTemplateColumns: columns }}
           >
             {weeks.map((week, weekIndex) => {
@@ -230,7 +230,7 @@ export function HeatmapGridClient({
           {/* biome-ignore lint/a11y/useSemanticElements: a fieldset is for form controls */}
           <div
             aria-label={`Active days in ${year}. Use the arrow keys to move between days.`}
-            className="grid grid-flow-col grid-rows-7 gap-1"
+            className="grid grid-flow-col grid-rows-7 gap-(--heatmap-gap)"
             onKeyDown={handleKeyDown}
             role="group"
             style={{ gridTemplateColumns: columns }}
@@ -301,11 +301,11 @@ function Cell({
   // Padding slot outside the calendar year: render a plain square so only real
   // days expose activity stats.
   if (!day) {
-    return <div className="aspect-square w-full rounded-sm bg-transparent" />;
+    return <div className="aspect-square w-full rounded-xs bg-transparent" />;
   }
 
   const isToday = day.date === today;
-  // Dashed, so it is not mistaken for the solid outline of a 1B+ day.
+  // Dashed, so it is not mistaken for the solid outline of the busiest day.
   const todayOutline =
     isToday && "outline-2 outline-dashed outline-muted outline-offset-1";
 
@@ -315,7 +315,7 @@ function Cell({
     return (
       <div
         className={cn(
-          "aspect-square w-full rounded-sm",
+          "aspect-square w-full rounded-xs",
           INTENSITY_CLASSES[0],
           today && day.date > today && "opacity-40",
           todayOutline,
@@ -342,15 +342,13 @@ function Cell({
         onPointerEnter={() => onPreview(day)}
         onPointerLeave={() => onPreview(null)}
         className={cn(
-          "grid aspect-square w-full cursor-pointer place-items-center rounded-sm transition duration-150 ease-out hover:scale-125 hover:ring-2 hover:ring-accent/60 hover:ring-offset-1 hover:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "block aspect-square w-full cursor-pointer rounded-xs transition duration-150 ease-out hover:scale-125 hover:ring-2 hover:ring-accent/60 hover:ring-offset-1 hover:ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           INTENSITY_CLASSES[day.intensity],
-          day.intensity === 4 && TOP_LEVEL_CLASS,
+          isBusiest && BUSIEST_DAY_CLASS,
           todayOutline,
         )}
         tabIndex={isTabStop ? 0 : -1}
-      >
-        {isBusiest && <span className="size-1.5 rounded-full bg-background" />}
-      </Popover.Trigger>
+      ></Popover.Trigger>
       {/* Sized to its content (capped), not a fixed width: the figures row is
           the widest thing here and a five-figure cost would otherwise spill. */}
       <Popover.Content className="w-max max-w-72" offset={8}>

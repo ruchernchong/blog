@@ -80,7 +80,7 @@ describe("UsageHeatmap", () => {
     expect(new Set(colours).size).toBe(5);
   });
 
-  it("should outline 1B+ days and no others", async () => {
+  it("should outline the busiest day and no others", async () => {
     const screen = await renderHeatmap();
     const outlined = screen
       .getByRole("group", { name: /Active days in 2025/ })
@@ -89,7 +89,7 @@ describe("UsageHeatmap", () => {
       .filter((day) => getComputedStyle(day).boxShadow !== "none")
       .map((day) => (day as HTMLElement).dataset.date);
 
-    expect(outlined).toEqual(["2025-03-05", "2025-03-12"]);
+    expect(outlined).toEqual(["2025-03-12"]);
   });
 
   it("should leave the busiest day out of other years", async () => {
@@ -133,15 +133,15 @@ describe("UsageHeatmap", () => {
   });
 
   it("should fit a whole year on a portrait tablet", async () => {
-    await page.viewport(768, 1024);
+    await page.viewport(744, 1133);
     const screen = await renderHeatmap();
     const scroller = screen.container.querySelector<HTMLElement>(
       "[data-slot=scroll-shadow]",
     );
-    // The page's own gutters leave 736px of a 768px screen.
-    (scroller as HTMLElement).style.width = "736px";
+    // An iPad mini is 744px wide, where the page container leaves 608px.
+    (scroller as HTMLElement).style.width = "608px";
 
-    expect(scroller?.scrollWidth).toBe(736);
+    expect(scroller?.scrollWidth).toBe(608);
   });
 
   it("should open on the last active day and fade the cut-off edges", async () => {

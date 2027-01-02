@@ -2,9 +2,9 @@
 
 import { cn } from "@heroui/react";
 import {
+  BUSIEST_DAY_CLASS,
   INTENSITY_CLASSES,
   INTENSITY_LABELS,
-  TOP_LEVEL_CLASS,
 } from "@workspace/usage/heatmap-intensity";
 import type { HeatmapLayout } from "@workspace/usage/heatmap-layout";
 import type { BestDay } from "@workspace/usage/types";
@@ -90,11 +90,7 @@ function UsageHeatmapView({
           <li className="flex items-center gap-2" key={className}>
             <span
               aria-hidden="true"
-              className={cn(
-                "size-3 rounded-sm",
-                className,
-                level === 4 && TOP_LEVEL_CLASS,
-              )}
+              className={cn("size-3 rounded-xs", className)}
             />
             {INTENSITY_LABELS[level]}
           </li>
@@ -104,13 +100,11 @@ function UsageHeatmapView({
             <span
               aria-hidden="true"
               className={cn(
-                "grid size-3 place-items-center rounded-sm",
+                "size-3 rounded-xs",
                 INTENSITY_CLASSES[4],
-                TOP_LEVEL_CLASS,
+                BUSIEST_DAY_CLASS,
               )}
-            >
-              <span className="size-1 rounded-full bg-background" />
-            </span>
+            />
             Busiest day
           </li>
         )}
